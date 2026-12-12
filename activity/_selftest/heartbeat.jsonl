@@ -1,0 +1,1 @@
+{"ts": "2026-12-12T09:34:21Z", "agent": "selftest", "state": "done", "detail": "scheduled-session push test", "tools": {"notion": true, "web_fetch": true, "web_search": true, "github_mcp": false, "shell_internet": true}}
