@@ -143,7 +143,8 @@
    "repo": "EmmaZhao422/pharma-event-radar",
    "workflow_match": "",
    "helps": "The scheduled job that ingests pharma market events for pharma-event-radar. Radar reads what it brings in.",
-   "color": "#1e9aa8"
+   "color": "#1e9aa8",
+   "short": "Ingest"
   },
   {
    "id": "atlas-crawl",
@@ -152,7 +153,8 @@
    "repo": "EmmaZhao422/pharma-talent-atlas",
    "workflow_match": "",
    "helps": "The scheduled job that crawls public pharma job boards for pharma-talent-atlas. Atlas reads its health reports.",
-   "color": "#5b5fc7"
+   "color": "#5b5fc7",
+   "short": "Crawl"
   },
   {
    "id": "trialwatch-daily",
@@ -161,7 +163,8 @@
    "repo": "EmmaZhao422/trial-watch",
    "workflow_match": "",
    "helps": "The daily job that refreshes Trial Watch, Emma's clinical-trial monitor.",
-   "color": "#3e9b5f"
+   "color": "#3e9b5f",
+   "short": "Trial Watch"
   },
   {
    "id": "outbound-daily",
@@ -170,7 +173,8 @@
    "repo": "EmmaZhao422/outbound",
    "workflow_match": "",
    "helps": "The daily job that refreshes Outbound, the China obesity-drug out-licensing tracker.",
-   "color": "#d9a21b"
+   "color": "#d9a21b",
+   "short": "Outbound"
   }
  ],
  "guest": {

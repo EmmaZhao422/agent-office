@@ -1,0 +1,87 @@
+# Sync activity and publish site
+#
+# 1. Reads public GitHub activity of Emma's project repositories (workflow runs, commits) and
+#    appends it to the machines' logs under activity/agents/<machine-id>/.
+# 2. Rebuilds the derived files (activity/derived/status.json, feed.json).
+# 3. Commits those files to main (pull --rebase + retry, because agents push to main all day).
+# 4. Builds the static site and publishes it to the gh-pages branch, which GitHub Pages serves at
+#    https://emmazhao422.github.io/agent-office/  (Settings -> Pages -> Deploy from a branch -> gh-pages).
+#
+# Uses only the built-in GITHUB_TOKEN. No secrets, no third-party actions besides actions/checkout.
+
+name: Sync activity and publish site
+
+on:
+  schedule:
+    - cron: "9,29,49 * * * *"     # three times an hour (GitHub may start scheduled runs late)
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "office/**"
+      - "agents/**"
+      - "tools/**"
+      - "schema/**"
+      - "schedule.json"
+      - ".github/workflows/sync.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-and-publish
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+
+      - name: Read GitHub activity for the machines
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 tools/github_activity.py
+
+      - name: Rebuild derived files and validate the log
+        run: |
+          python3 tools/office_log.py rebuild
+          python3 tools/office_log.py validate || echo "::warning::some log lines did not validate (see output above)"
+
+      - name: Commit machine logs and derived files to main
+        run: |
+          git config user.name "agent-office-sync"
+          git config user.email "agent-office-sync@users.noreply.github.com"
+          git add activity/derived
+          for d in $(python3 -c "import json; print(' '.join(m['id'] for m in json.load(open('office/roster.json'))['machines']))"); do
+            [ -d "activity/agents/$d" ] && git add "activity/agents/$d"
+          done
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+          else
+            git commit -q -m "sync: machine activity and derived status"
+            for i in 1 2 3 4 5; do
+              if git pull -q --rebase origin main && git push -q origin HEAD:main; then echo "pushed"; break; fi
+              git rebase --abort 2>/dev/null || true
+              sleep $((RANDOM % 6 + i * 2))
+            done
+          fi
+
+      - name: Build the site
+        run: python3 tools/build_site.py
+
+      - name: Publish to gh-pages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd dist
+          git init -q -b gh-pages
+          git config user.name "agent-office-sync"
+          git config user.email "agent-office-sync@users.noreply.github.com"
+          git add -A
+          git commit -q -m "publish: site built from ${GITHUB_SHA::7}"
+          git push -q --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
+          echo "published to gh-pages"

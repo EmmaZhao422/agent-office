@@ -1,0 +1,18 @@
+{
+  "_note": "Made-up API responses for tests. Not real activity.",
+  "EmmaZhao422/pharma-event-radar": {
+    "runs": [
+      {"id": 101, "name": "ingest", "path": ".github/workflows/ingest.yml", "event": "schedule", "status": "completed", "conclusion": "success",
+       "run_started_at": "2099-01-01T10:00:00Z", "created_at": "2099-01-01T10:00:00Z", "updated_at": "2099-01-01T10:04:00Z", "html_url": "https://github.com/EmmaZhao422/pharma-event-radar/actions/runs/101"},
+      {"id": 102, "name": "ingest", "path": ".github/workflows/ingest.yml", "event": "schedule", "status": "completed", "conclusion": "failure",
+       "run_started_at": "2099-01-01T16:00:00Z", "created_at": "2099-01-01T16:00:00Z", "updated_at": "2099-01-01T16:02:00Z", "html_url": "https://github.com/EmmaZhao422/pharma-event-radar/actions/runs/102"},
+      {"id": 103, "name": "pages build and deployment", "event": "dynamic", "status": "completed", "conclusion": "success",
+       "run_started_at": "2099-01-01T16:05:00Z", "updated_at": "2099-01-01T16:06:00Z", "html_url": "https://github.com/EmmaZhao422/pharma-event-radar/actions/runs/103"},
+      {"id": 104, "name": "ingest", "event": "workflow_dispatch", "status": "in_progress", "conclusion": null,
+       "run_started_at": "2099-01-01T18:00:00Z", "updated_at": "2099-01-01T18:00:30Z", "html_url": "https://github.com/EmmaZhao422/pharma-event-radar/actions/runs/104"}
+    ],
+    "commits": [
+      {"sha": "abcdef1234567890", "html_url": "https://github.com/EmmaZhao422/pharma-event-radar/commit/abcdef1", "commit": {"message": "ingest: daily update\n\nbody", "committer": {"date": "2099-01-01T10:03:30Z"}}}
+    ]
+  }
+}

@@ -65,7 +65,8 @@ DERIVED = ACTIVITY / "derived"
 SCHEMA_EVENT = ROOT / "schema" / "event.schema.json"
 
 STATES = ("working", "resting", "chatting", "blocked", "done")
-VERB_STATE = {"start": "working", "step": "working", "say": "chatting", "done": "done", "blocked": "blocked"}
+VERB_STATE = {"start": "working", "step": "working", "say": "chatting", "done": "done", "blocked": "blocked",
+              "note": "resting"}   # note: something worth showing in the feed that does not change what the agent is doing
 SOURCES = ("shift", "hook", "github", "manual", "reconstructed")
 AGENT_RE = re.compile(r"^[a-z][a-z0-9-]{1,31}$")
 DETAIL_MAX = 200
@@ -162,7 +163,7 @@ def validate_event(ev: dict[str, Any]) -> list[str]:
     u = ev.get("artifact_url")
     if u is not None and (not isinstance(u, str) or not u.startswith("https://")):
         errs.append("artifact_url must be an https:// URL or null")
-    if "event" in ev and ev["event"] not in (*VERB_STATE, "note"):
+    if "event" in ev and ev["event"] not in VERB_STATE:
         errs.append("event must be one of start, step, say, done, blocked, note")
     if "source" in ev and ev["source"] not in SOURCES:
         errs.append(f"source must be one of {SOURCES}")
@@ -272,7 +273,7 @@ def log_event(agent: str, verb: str, *, task: str | None = None, detail: str | N
     Returns the event that was written. Raises ValueError on invalid input.
     """
     if verb not in VERB_STATE:
-        raise ValueError(f"unknown verb '{verb}' (use start, step, say, done, blocked)")
+        raise ValueError(f"unknown verb '{verb}' (use start, step, say, done, blocked, note)")
     if not AGENT_RE.match(agent or ""):
         raise ValueError("agent id must be lowercase letters, digits, hyphens (2-32 chars)")
     now = ts or utcnow()
@@ -457,6 +458,18 @@ def shifts_last_24h(events: list[dict[str, Any]], now: dt.datetime | None = None
                and lo <= parse_ts(e["ts"]) <= now)
 
 
+def init_indexes(ids: Iterable[str]) -> list[str]:
+    """Create an empty index.json for ids that have no log folder yet. Returns the ids created."""
+    made = []
+    for a in ids:
+        p = AGENTS_DIR / a / "index.json"
+        if not p.exists():
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(json.dumps({"agent": a, "days": {}}, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+            made.append(a)
+    return made
+
+
 def rebuild(now: dt.datetime | None = None) -> dict[str, Path]:
     """Write the derived files. Only the sync workflow should commit these."""
     now = now or utcnow()
@@ -479,8 +492,7 @@ def rebuild(now: dt.datetime | None = None) -> dict[str, Path]:
     feed = {"generated_at": iso(now), "window_hours": 48, "events": evs[-400:]}
     p2 = DERIVED / "feed.json"
     p2.write_text(json.dumps(feed, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
-    for a in list_agents():
-        _write_index(a)
+    # index.json files are NOT touched here: each one belongs to the agent that writes that folder.
     return {"status": p1, "feed": p2}
 
 
@@ -591,7 +603,7 @@ def _cmd_status(args: argparse.Namespace) -> int:
 def _cmd_validate(args: argparse.Namespace) -> int:
     bad = 0
     total = 0
-    files = sorted(AGENTS_DIR.glob("*/*.jsonl")) + sorted((ACTIVITY / "replays").glob("*.jsonl"))
+    files = sorted(AGENTS_DIR.glob("*/*.jsonl")) + sorted((ROOT / "site" / "replays").glob("*.jsonl"))
     for f in files:
         prev = ""
         for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
@@ -667,7 +679,7 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("status", help="derive the current state of every agent")
     p.add_argument("--write", action="store_true", help="write activity/derived/status.json and feed.json")
     p.set_defaults(fn=_cmd_status)
-    p = sub.add_parser("rebuild", help="write activity/derived/* and refresh index files")
+    p = sub.add_parser("rebuild", help="write activity/derived/* (status.json, feed.json)")
     p.set_defaults(fn=lambda a: (rebuild(), print("derived files rebuilt"), 0)[2])
     p = sub.add_parser("validate", help="validate all log files")
     p.set_defaults(fn=_cmd_validate)

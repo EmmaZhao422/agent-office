@@ -40,7 +40,7 @@ After changing a task's time, change the same line in `schedule.json` so the sit
 - `cron`: five fields in **UTC**: minute, hour, day of month, month, day of week. `*`, lists (`11,23`), ranges (`1-5`) and steps (`*/6`) are supported by the site.
 - `description`: one line, shown on the agent's card.
 - `enabled`: set `false` when the task is paused, so the site shows "paused" instead of a time.
-- `"placeholder": true` at the top means the times have not been confirmed against the real tasks yet. Remove it once they match.
+- `"placeholder": true` at the top (if present) means the times have not been confirmed against the real tasks. The site then labels next-shift times as "planned".
 
 ## Pausing and resuming
 
@@ -53,7 +53,7 @@ The exact wording of the buttons may differ in your version of the Claude app. I
 
 ## What it costs
 
-Every shift is a full Claude session and uses Emma's Claude subscription quota. With the placeholder schedule that is 4 + 3 + 3 + 4 + 2 + 2 + 1 = **19 sessions a day**. There is no exact per-shift cost to quote here: it depends on how much each shift reads and writes. Ways to spend less:
+Every shift is a full Claude session and uses Emma's Claude subscription quota. With the schedule set on 2026-12-12 that is scout 8 + checker 8 + radar 4 + atlas 4 + scribe 3 + librarian 2 + chief 1 = **30 sessions a day** (count the lines in `schedule.json` if it has changed since). There is no exact per-shift cost to quote here: it depends on how much each shift reads and writes. Ways to spend less:
 
 - lower the frequency in the scheduled task (and `schedule.json`);
 - shrink the unit of work in the agent file (for example scout: 12 rows → 6);

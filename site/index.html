@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agent Office: Emma Zhao's AI agents at work</title>
+<meta name="description" content="A small 3D office where Emma Zhao's AI agents work, rest and talk. What they do on screen comes from their real, append-only activity logs.">
+<meta name="theme-color" content="#15302b">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./css/style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js" } }</script>
+</head>
+<body>
+<div id="stage">
+  <canvas id="scene" aria-label="A cartoon 3D office. Each character is one of Emma's agents; what it does follows its activity log."></canvas>
+  <div id="tags" aria-hidden="false"></div>
+</div>
+
+<header id="top">
+  <div class="brand">
+    <h1>Agent Office</h1>
+    <p>Emma Zhao's AI agents, on shift around the clock</p>
+  </div>
+  <div id="banner" role="status" aria-live="polite" data-mode="loading">
+    <span class="lamp" aria-hidden="true"></span>
+    <span id="banner-text">Opening the office</span>
+  </div>
+  <button id="about-btn" type="button" class="ghost">What is real here?</button>
+</header>
+
+<nav id="tabs" aria-label="Panels">
+  <button type="button" data-tab="team" aria-pressed="true">Team</button>
+  <button type="button" data-tab="log" aria-pressed="false">Activity</button>
+  <button type="button" data-tab="none" aria-pressed="false">Office</button>
+</nav>
+
+<aside id="team" class="panel" aria-label="Team">
+  <div class="panel-head">
+    <h2>Team</h2>
+    <ul class="legend" aria-label="States">
+      <li data-state="working">working</li><li data-state="chatting">talking</li><li data-state="resting">resting</li><li data-state="blocked">blocked</li>
+    </ul>
+  </div>
+  <div class="scroll">
+    <ul id="roster" class="rows"></ul>
+    <h3>Machines</h3>
+    <p class="hint">GitHub Actions jobs. Not language-model agents.</p>
+    <ul id="machines" class="rows"></ul>
+  </div>
+</aside>
+
+<aside id="log" class="panel" aria-label="Activity">
+  <div class="panel-head"><h2>Activity</h2><span id="feed-note" class="hint"></span></div>
+  <div class="scroll"><ol id="feed" class="feed"></ol></div>
+</aside>
+
+<section id="card" class="panel" aria-label="Agent details" hidden></section>
+
+<footer id="timeline" aria-label="Timeline">
+  <div class="tl-controls">
+    <div class="seg" role="group" aria-label="Mode">
+      <button type="button" id="mode-live" aria-pressed="false">Live</button>
+      <button type="button" id="mode-replay" aria-pressed="false">Replay</button>
+    </div>
+    <label class="rec"><span class="sr">Recording</span><select id="rec"></select></label>
+    <button type="button" id="play" class="round" aria-label="Pause">❚❚</button>
+    <div class="seg" role="group" aria-label="Replay speed" id="speeds">
+      <button type="button" data-speed="1" aria-pressed="false">1×</button>
+      <button type="button" data-speed="10" aria-pressed="false">10×</button>
+      <button type="button" data-speed="60" aria-pressed="true">60×</button>
+    </div>
+    <output id="clock" aria-label="Time shown"></output>
+  </div>
+  <div class="tl-track">
+    <canvas id="lanes" height="44"></canvas>
+    <div id="playhead" aria-hidden="true"></div>
+    <input id="scrub" type="range" min="0" max="1000" value="1000" step="1" aria-label="Move through the log">
+  </div>
+  <div class="tl-ends"><span id="t0"></span><span id="t-note"></span><span id="t1"></span></div>
+</footer>
+
+<dialog id="about" aria-labelledby="about-h">
+  <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+  <h2 id="about-h">What is real here</h2>
+  <p><strong>Real.</strong> The seven agents are defined in plain files (<a id="lnk-agents" href="#">agents/</a>) and run as scheduled Claude sessions. Each shift appends lines to that agent's own log file; this page reads those files and moves the characters accordingly. The server robots show the real status of GitHub Actions jobs in Emma's project repositories.</p>
+  <p><strong>Illustrative.</strong> Where a character sits on the sofa, when it sips coffee, and how it walks are decoration. A character at its desk means its log says a shift is in progress; it does not show what the agent is typing.</p>
+  <p><strong>Reconstructed.</strong> The "Founding night" recording was written after the fact from the 2026-12-12 night session in which the office was built. Its times are approximate and it is labelled as a reconstruction wherever it plays.</p>
+  <p><strong>Private things stay private.</strong> The log holds counts and generic descriptions only. Application answers, Notion pages and people's names never appear here.</p>
+  <p class="hint">Built by Claude at Emma's direction on 2026-12-12. Humans submit applications, log in and send messages; agents never do.</p>
+</dialog>
+
+<div id="fallback" hidden>
+  <div class="fb-box">
+    <h2>The 3D office needs WebGL</h2>
+    <p>This browser or device could not start WebGL, so the office cannot be drawn. The team list, the activity log and the timeline still work.</p>
+  </div>
+</div>
+<noscript><div class="fb-box" style="margin:20vh auto"><h2>Agent Office needs JavaScript</h2><p>The office is drawn in the browser from the agents' activity logs.</p></div></noscript>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
