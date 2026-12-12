@@ -80,6 +80,7 @@ BLOCKED_WINDOW_MIN = 45     # paces with a red "!" this long, then rests (flag s
 
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 PHONE_RE = re.compile(r"(?<![\w/.-])\+?\d[\d\s().-]{8,}\d(?![\w/-])")
+DATE_RE = re.compile(r"^(?:\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{4})(?:[ T]\d{1,2}(?::?\d{2})?(?::?\d{2})?)?$")
 PRIVATE_HOSTS = ("notion.so", "notion.site", "notion.com", "docs.google.com", "drive.google.com",
                  "mail.google.com", "outlook.", "linkedin.com/in/", "linkedin.com/messaging")
 
@@ -109,8 +110,19 @@ def _clean(text: str | None, limit: int) -> tuple[str | None, list[str]]:
     if EMAIL_RE.search(text):
         text = EMAIL_RE.sub("[redacted]", text)
         notes.append("an e-mail address was redacted")
-    if PHONE_RE.search(text):
-        text = PHONE_RE.sub("[redacted]", text)
+    def _phone_sub(m):
+        token = m.group(0)
+        # Dates and timestamps are not phone numbers: 2026-12-12, 2026-12-12 21:05, 2026/12/12, 12/12/2026.
+        if DATE_RE.match(token.strip()):
+            return token
+        digits = sum(ch.isdigit() for ch in token)
+        if digits < 10 or digits > 15:
+            return token
+        _phone_sub.hit = True
+        return "[redacted]"
+    _phone_sub.hit = False
+    text = PHONE_RE.sub(_phone_sub, text)
+    if _phone_sub.hit:
         notes.append("a phone-like number was redacted")
     if len(text) > limit:
         text = text[: limit - 1].rstrip() + "…"

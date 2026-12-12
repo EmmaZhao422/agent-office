@@ -95,3 +95,9 @@ Then end the shift. A blocked shift with a clear reason is a good outcome. A shi
 - Do exactly one shift: the unit of work your agent file defines. Do not start a second unit because there is time left.
 - Do not change your own agent file, these rules, `schedule.json`, the workflows, or the site. If you think one of them is wrong, tell chief with `say`.
 - Do not start, pause, or edit scheduled tasks.
+
+## 12. Approval prompts and output locations (added 2026-12-12 after the first day of shifts)
+
+- Nobody is present to approve prompts. Do not call a tool that may ask for approval (cloud-browser tools, web fetch, anything that showed a prompt before) unless your shift prompt says it has been pre-approved. Two shifts on 2026-12-12 sat idle for almost two hours on such a prompt. Use the shell (`curl`, honest User-Agent) and the connectors your shift prompt names. If a page cannot be read that way, mark the item ⚠ and move on.
+- Where your shift prompt's PRIVATE CONTEXT names a Notion page, a format, or a language for your output, it overrides the location and wording given in your agent file. The agent files are public and generic; the private prompt knows Emma's workspace.
+- Before requesting any URL, check that host's robots.txt for the exact path, in a separate request, first.
