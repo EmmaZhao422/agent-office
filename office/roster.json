@@ -1,0 +1,186 @@
+{
+ "_comment": "How each agent looks in the 3D office. Behaviour lives in agents/<id>.md; tools/build_site.py merges both into site/data/office.json. To add an agent: add agents/<id>.md, an entry here, queue/<id>.md, and a line in schedule.json.",
+ "repo": "EmmaZhao422/agent-office",
+ "agents": [
+  {
+   "id": "scout",
+   "name": "Scout",
+   "title": "Job-posting verifier",
+   "helps": "Checks 12 application rows per shift against the employers' official career pages: still open, deadline, requirements. Flags deadlines within 7 days.",
+   "color": "#3e9b5f",
+   "skin": "#e0ac7e",
+   "hair": "#5a3a22",
+   "hairStyle": "short",
+   "accessory": "cap",
+   "kind": "shift",
+   "file": "agents/scout.md"
+  },
+  {
+   "id": "radar",
+   "name": "Radar",
+   "title": "Market-event analyst",
+   "helps": "Reads what the event-radar ingest brought in, settles low-confidence classifications, and writes the daily brief: what changed, so what, confidence, sources.",
+   "color": "#1e9aa8",
+   "skin": "#a8703f",
+   "hair": "#191514",
+   "hairStyle": "short",
+   "accessory": "headphones",
+   "kind": "shift",
+   "file": "agents/radar.md"
+  },
+  {
+   "id": "atlas",
+   "name": "Atlas",
+   "title": "Crawl operator",
+   "helps": "Watches the talent-atlas crawl: which company routes work, which are gated and why, and what changed in scientist hiring. Never works around a security check.",
+   "color": "#5b5fc7",
+   "skin": "#e8b98f",
+   "hair": "#40302a",
+   "hairStyle": "short",
+   "accessory": "beanie",
+   "kind": "shift",
+   "file": "agents/atlas.md"
+  },
+  {
+   "id": "checker",
+   "name": "Checker",
+   "title": "Independent fact-checker",
+   "helps": "Takes 6 unverified claims per shift from Outbound, Trial Watch and AI drafts, re-opens the primary source, and records ✓, ✗ or ? in the verification ledger.",
+   "color": "#d5573b",
+   "skin": "#f1c9a5",
+   "hair": "#6b4a2b",
+   "hairStyle": "short",
+   "accessory": "glasses",
+   "kind": "shift",
+   "file": "agents/checker.md"
+  },
+  {
+   "id": "librarian",
+   "name": "Librarian",
+   "title": "Notion keeper",
+   "helps": "Twice a day turns the office log and application deadlines into a short 'start here' digest on the weekly-plan page in Notion. Append-only.",
+   "color": "#8a6240",
+   "skin": "#f4d3b8",
+   "hair": "#7a4b2a",
+   "hairStyle": "bun",
+   "accessory": "bun",
+   "kind": "shift",
+   "file": "agents/librarian.md"
+  },
+  {
+   "id": "scribe",
+   "name": "Scribe",
+   "title": "Application-answer drafter",
+   "helps": "Drafts application answers and talking points for the highest-priority open role, using only facts in Emma's experience archive. Emma edits and submits.",
+   "color": "#d9a21b",
+   "skin": "#c98f62",
+   "hair": "#3a2a1c",
+   "hairStyle": "short",
+   "accessory": "beret",
+   "kind": "shift",
+   "file": "agents/scribe.md"
+  },
+  {
+   "id": "chief",
+   "name": "Chief",
+   "title": "Office manager",
+   "helps": "Once a day reads every agent's log, writes the office report, files problems, and re-orders each agent's queue.",
+   "color": "#2f4b7c",
+   "skin": "#f1c9a5",
+   "hair": "#2b2320",
+   "hairStyle": "short",
+   "accessory": "tie",
+   "kind": "shift",
+   "file": "agents/chief.md"
+  }
+ ],
+ "on_call": [
+  {
+   "id": "tailor",
+   "name": "Tailor",
+   "title": "Resume tailor",
+   "helps": "Cuts a role-specific resume out of the evidence library, with every bullet traceable to an evidence entry.",
+   "color": "#a0527a",
+   "skin": "#f4d3b8",
+   "hair": "#1f1a1a",
+   "hairStyle": "bob",
+   "accessory": "scarf",
+   "kind": "on-call",
+   "file": "agents/on-call/tailor.md"
+  },
+  {
+   "id": "coach",
+   "name": "Coach",
+   "title": "Interview drill partner",
+   "helps": "Runs mock interviews for a specific role, scores answers against a rubric, and tracks weak spots.",
+   "color": "#ee7b30",
+   "skin": "#8d5a34",
+   "hair": "#141110",
+   "hairStyle": "short",
+   "accessory": "headband",
+   "kind": "on-call",
+   "file": "agents/on-call/coach.md"
+  },
+  {
+   "id": "courier",
+   "name": "Courier",
+   "title": "Outreach drafter",
+   "helps": "Drafts one coffee-chat message at a time for Emma to review and send herself. It never sends anything.",
+   "color": "#4aa3df",
+   "skin": "#e0ac7e",
+   "hair": "#c9a25a",
+   "hairStyle": "short",
+   "accessory": "bag",
+   "kind": "on-call",
+   "file": "agents/on-call/courier.md"
+  }
+ ],
+ "machines": [
+  {
+   "id": "radar-ingest",
+   "name": "Ingest bot",
+   "title": "GitHub Actions job",
+   "repo": "EmmaZhao422/pharma-event-radar",
+   "workflow_match": "",
+   "helps": "The scheduled job that ingests pharma market events for pharma-event-radar. Radar reads what it brings in.",
+   "color": "#1e9aa8"
+  },
+  {
+   "id": "atlas-crawl",
+   "name": "Crawl bot",
+   "title": "GitHub Actions job",
+   "repo": "EmmaZhao422/pharma-talent-atlas",
+   "workflow_match": "",
+   "helps": "The scheduled job that crawls public pharma job boards for pharma-talent-atlas. Atlas reads its health reports.",
+   "color": "#5b5fc7"
+  },
+  {
+   "id": "trialwatch-daily",
+   "name": "Trial Watch bot",
+   "title": "GitHub Actions job",
+   "repo": "EmmaZhao422/trial-watch",
+   "workflow_match": "",
+   "helps": "The daily job that refreshes Trial Watch, Emma's clinical-trial monitor.",
+   "color": "#3e9b5f"
+  },
+  {
+   "id": "outbound-daily",
+   "name": "Outbound bot",
+   "title": "GitHub Actions job",
+   "repo": "EmmaZhao422/outbound",
+   "workflow_match": "",
+   "helps": "The daily job that refreshes Outbound, the China obesity-drug out-licensing tracker.",
+   "color": "#d9a21b"
+  }
+ ],
+ "guest": {
+  "name": "Guest",
+  "title": "Visiting session",
+  "helps": "A Claude session that is not one of the office's agents, for example the sessions that built the office on its first night.",
+  "color": "#8b93a1",
+  "skin": "#e8b98f",
+  "hair": "#4a4a4a",
+  "hairStyle": "short",
+  "accessory": "lanyard"
+ }
+}

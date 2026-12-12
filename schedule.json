@@ -1,0 +1,49 @@
+{
+  "timezone_note": "All cron expressions are UTC. The site converts them to the viewer's local time.",
+  "set_on": "2026-12-12",
+  "note": "Every hour of the day has one shift starting (scout, checker, radar or atlas); scribe, librarian and chief run on top. Kept in step with the Claude scheduled tasks by hand.",
+  "shifts": [
+    {
+      "agent": "scout",
+      "cron": "7 0,3,6,9,12,15,18,21 * * *",
+      "description": "Verify up to 12 rows of the Applications database against official career pages.",
+      "enabled": true
+    },
+    {
+      "agent": "checker",
+      "cron": "19 1,4,7,10,13,16,19,22 * * *",
+      "description": "Re-open primary sources for 6 unverified claims and record the result in the ledger.",
+      "enabled": true
+    },
+    {
+      "agent": "radar",
+      "cron": "31 2,8,14,20 * * *",
+      "description": "Review new market events after the ingest job and write the brief.",
+      "enabled": true
+    },
+    {
+      "agent": "atlas",
+      "cron": "43 5,11,17,23 * * *",
+      "description": "Check crawl health, look into up to 3 failing routes, summarise new postings.",
+      "enabled": true
+    },
+    {
+      "agent": "scribe",
+      "cron": "52 6,14,22 * * *",
+      "description": "Draft answers and talking points for the highest-priority open role.",
+      "enabled": true
+    },
+    {
+      "agent": "librarian",
+      "cron": "40 0,12 * * *",
+      "description": "Write the twice-daily 'start here' digest in Notion.",
+      "enabled": true
+    },
+    {
+      "agent": "chief",
+      "cron": "15 4 * * *",
+      "description": "Review every agent's log, write the daily office report, file problems, set queue priorities.",
+      "enabled": true
+    }
+  ]
+}
