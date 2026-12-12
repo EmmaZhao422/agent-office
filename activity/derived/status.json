@@ -1,0 +1,139 @@
+{
+ "generated_at": "2026-12-12T14:55:42Z",
+ "note": "Derived from activity/agents/*/*.jsonl. Do not edit by hand.",
+ "shifts_last_24h": 0,
+ "agents": {
+  "atlas": {
+   "state": "resting",
+   "task": null,
+   "detail": null,
+   "talking_to": null,
+   "artifact_url": null,
+   "since": null,
+   "last_event_ts": null,
+   "last_shift_end": null,
+   "last_shift_blocked": false,
+   "run_id": null
+  },
+  "atlas-crawl": {
+   "state": "working",
+   "task": "crawl (GitHub Actions run)",
+   "detail": "run started (push)",
+   "talking_to": null,
+   "artifact_url": "https://github.com/EmmaZhao422/pharma-talent-atlas/actions/runs/48988175334",
+   "since": "2026-12-12T14:54:38Z",
+   "last_event_ts": "2026-12-12T14:54:38Z",
+   "last_shift_end": "2026-12-12T09:23:51Z",
+   "last_shift_blocked": false,
+   "run_id": "gh-run-48988175334"
+  },
+  "checker": {
+   "state": "resting",
+   "task": null,
+   "detail": null,
+   "talking_to": null,
+   "artifact_url": null,
+   "since": null,
+   "last_event_ts": null,
+   "last_shift_end": null,
+   "last_shift_blocked": false,
+   "run_id": null
+  },
+  "chief": {
+   "state": "resting",
+   "task": null,
+   "detail": null,
+   "talking_to": null,
+   "artifact_url": null,
+   "since": null,
+   "last_event_ts": null,
+   "last_shift_end": null,
+   "last_shift_blocked": false,
+   "run_id": null
+  },
+  "librarian": {
+   "state": "resting",
+   "task": null,
+   "detail": null,
+   "talking_to": null,
+   "artifact_url": null,
+   "since": null,
+   "last_event_ts": null,
+   "last_shift_end": null,
+   "last_shift_blocked": false,
+   "run_id": null
+  },
+  "outbound-daily": {
+   "state": "resting",
+   "task": null,
+   "detail": null,
+   "talking_to": null,
+   "artifact_url": null,
+   "since": null,
+   "last_event_ts": "2026-12-12T04:20:43Z",
+   "last_shift_end": "2026-12-12T04:20:43Z",
+   "last_shift_blocked": false,
+   "run_id": null
+  },
+  "radar": {
+   "state": "resting",
+   "task": null,
+   "detail": null,
+   "talking_to": null,
+   "artifact_url": null,
+   "since": null,
+   "last_event_ts": null,
+   "last_shift_end": null,
+   "last_shift_blocked": false,
+   "run_id": null
+  },
+  "radar-ingest": {
+   "state": "done",
+   "task": "ingest (GitHub Actions run)",
+   "detail": "run succeeded",
+   "talking_to": null,
+   "artifact_url": "https://github.com/EmmaZhao422/pharma-event-radar/actions/runs/48987987337",
+   "since": "2026-12-12T14:54:49Z",
+   "last_event_ts": "2026-12-12T14:54:49Z",
+   "last_shift_end": "2026-12-12T14:54:49Z",
+   "last_shift_blocked": false,
+   "run_id": "gh-run-48987987337"
+  },
+  "scout": {
+   "state": "resting",
+   "task": null,
+   "detail": null,
+   "talking_to": null,
+   "artifact_url": null,
+   "since": null,
+   "last_event_ts": null,
+   "last_shift_end": null,
+   "last_shift_blocked": false,
+   "run_id": null
+  },
+  "scribe": {
+   "state": "resting",
+   "task": null,
+   "detail": null,
+   "talking_to": null,
+   "artifact_url": null,
+   "since": null,
+   "last_event_ts": null,
+   "last_shift_end": null,
+   "last_shift_blocked": false,
+   "run_id": null
+  },
+  "trialwatch-daily": {
+   "state": "resting",
+   "task": null,
+   "detail": null,
+   "talking_to": null,
+   "artifact_url": null,
+   "since": null,
+   "last_event_ts": "2026-12-12T04:13:45Z",
+   "last_shift_end": "2026-12-12T04:13:45Z",
+   "last_shift_blocked": false,
+   "run_id": null
+  }
+ }
+}
