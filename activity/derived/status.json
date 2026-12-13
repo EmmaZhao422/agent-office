@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-12T17:24:00Z",
+ "generated_at": "2026-12-13T05:56:11Z",
  "note": "Derived from activity/agents/*/*.jsonl. Do not edit by hand.",
  "shifts_last_24h": 7,
  "agents": {
@@ -22,8 +22,8 @@
    "talking_to": null,
    "artifact_url": null,
    "since": null,
-   "last_event_ts": "2026-12-12T16:43:13Z",
-   "last_shift_end": "2026-12-12T16:43:13Z",
+   "last_event_ts": "2026-12-12T17:27:17Z",
+   "last_shift_end": "2026-12-12T17:27:17Z",
    "last_shift_blocked": false,
    "run_id": null
   },
@@ -40,16 +40,16 @@
    "run_id": null
   },
   "chief": {
-   "state": "done",
-   "task": "Daily office report",
-   "detail": "6 shifts reviewed: 6 done, 0 blocked, 9 cron slots missed (0 of 7 starts came from the schedule); 5 issues filed, 3 more problems in the report; 7 queue files updated",
+   "state": "resting",
+   "task": null,
+   "detail": null,
    "talking_to": null,
-   "artifact_url": "https://github.com/EmmaZhao422/agent-office/blob/main/reports/daily/2026-12-12.md",
-   "since": "2026-12-12T17:22:19Z",
+   "artifact_url": null,
+   "since": null,
    "last_event_ts": "2026-12-12T17:22:19Z",
    "last_shift_end": "2026-12-12T17:22:19Z",
    "last_shift_blocked": false,
-   "run_id": "chief-20261212T170801Z-d7f2"
+   "run_id": null
   },
   "librarian": {
    "state": "resting",
@@ -70,8 +70,8 @@
    "talking_to": null,
    "artifact_url": null,
    "since": null,
-   "last_event_ts": "2026-12-12T04:20:43Z",
-   "last_shift_end": "2026-12-12T04:20:43Z",
+   "last_event_ts": "2026-12-13T03:02:28Z",
+   "last_shift_end": "2026-12-13T03:02:28Z",
    "last_shift_blocked": false,
    "run_id": null
   },
@@ -130,8 +130,8 @@
    "talking_to": null,
    "artifact_url": null,
    "since": null,
-   "last_event_ts": "2026-12-12T04:13:45Z",
-   "last_shift_end": "2026-12-12T04:13:45Z",
+   "last_event_ts": "2026-12-13T02:57:55Z",
+   "last_shift_end": "2026-12-13T02:57:55Z",
    "last_shift_blocked": false,
    "run_id": null
   }
