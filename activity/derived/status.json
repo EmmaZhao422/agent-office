@@ -1,7 +1,7 @@
 {
- "generated_at": "2026-12-13T05:56:11Z",
+ "generated_at": "2026-12-13T21:22:54Z",
  "note": "Derived from activity/agents/*/*.jsonl. Do not edit by hand.",
- "shifts_last_24h": 7,
+ "shifts_last_24h": 0,
  "agents": {
   "atlas": {
    "state": "resting",
@@ -22,7 +22,7 @@
    "talking_to": null,
    "artifact_url": null,
    "since": null,
-   "last_event_ts": "2026-12-12T17:27:17Z",
+   "last_event_ts": "2026-12-13T19:57:54Z",
    "last_shift_end": "2026-12-12T17:27:17Z",
    "last_shift_blocked": false,
    "run_id": null
@@ -94,8 +94,8 @@
    "talking_to": null,
    "artifact_url": null,
    "since": null,
-   "last_event_ts": "2026-12-12T17:07:15Z",
-   "last_shift_end": "2026-12-12T17:07:15Z",
+   "last_event_ts": "2026-12-13T07:37:36Z",
+   "last_shift_end": "2026-12-13T07:37:36Z",
    "last_shift_blocked": false,
    "run_id": null
   },
