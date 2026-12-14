@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-13T21:22:54Z",
+ "generated_at": "2026-12-14T09:38:21Z",
  "note": "Derived from activity/agents/*/*.jsonl. Do not edit by hand.",
  "shifts_last_24h": 0,
  "agents": {
@@ -22,8 +22,8 @@
    "talking_to": null,
    "artifact_url": null,
    "since": null,
-   "last_event_ts": "2026-12-13T19:57:54Z",
-   "last_shift_end": "2026-12-12T17:27:17Z",
+   "last_event_ts": "2026-12-13T21:31:31Z",
+   "last_shift_end": "2026-12-13T21:31:31Z",
    "last_shift_blocked": false,
    "run_id": null
   },
@@ -70,8 +70,8 @@
    "talking_to": null,
    "artifact_url": null,
    "since": null,
-   "last_event_ts": "2026-12-13T03:02:28Z",
-   "last_shift_end": "2026-12-13T03:02:28Z",
+   "last_event_ts": "2026-12-14T02:33:22Z",
+   "last_shift_end": "2026-12-14T02:33:22Z",
    "last_shift_blocked": false,
    "run_id": null
   },
@@ -94,8 +94,8 @@
    "talking_to": null,
    "artifact_url": null,
    "since": null,
-   "last_event_ts": "2026-12-13T07:37:36Z",
-   "last_shift_end": "2026-12-13T07:37:36Z",
+   "last_event_ts": "2026-12-14T08:01:24Z",
+   "last_shift_end": "2026-12-14T08:01:24Z",
    "last_shift_blocked": false,
    "run_id": null
   },
@@ -130,8 +130,8 @@
    "talking_to": null,
    "artifact_url": null,
    "since": null,
-   "last_event_ts": "2026-12-13T02:57:55Z",
-   "last_shift_end": "2026-12-13T02:57:55Z",
+   "last_event_ts": "2026-12-14T02:29:33Z",
+   "last_shift_end": "2026-12-14T02:29:33Z",
    "last_shift_blocked": false,
    "run_id": null
   }
