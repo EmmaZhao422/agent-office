@@ -2,14 +2,15 @@
 
 ## What this repository is
 
-Agent Office: (1) the definitions, rules and log of Emma Zhao's team of scheduled AI agents, and (2) a static three.js site that shows those agents as little people in an office, driven by the log. Read `README.md` first, then `docs/protocol.md`.
+Agent Office: (1) the definitions, rules and log of Emma Zhao's team of AI shift agents (provider-neutral since 2026-12-14: Claude or ChatGPT can run a shift; nothing is scheduled anywhere yet), and (2) a static three.js site that shows those agents as little people in an office, driven by the log. Read `README.md` first, then `docs/HANDOVER_TO_ANOTHER_AI.md` and `docs/protocol.md`.
 
 ## Who owns what: read before editing
 
 | Path | Written by | You may |
 |---|---|---|
-| `activity/agents/<id>/*.jsonl`, `index.json` | that agent's own shift, via `tools/office_log.py` | **never edit, reorder or delete lines.** Append-only. Do not "tidy" a log. |
+| `activity/agents/<id>/*.jsonl`, `index.json` | that agent's own shift, via `tools/office_log.py`; or `tools/ingest_pasted_log.py` appending the lines a shift printed when it could not push | **never edit, reorder or delete lines.** Append-only. Do not "tidy" a log. |
 | `activity/derived/*` | the sync workflow | never edit by hand |
+| `activity/inbox/*` | Emma, through the GitHub web page; the ingest workflow moves files out | leave files alone; edit only `README.md` there |
 | `agents/*.md`, `agents/_shared_rules.md`, `queue/`, `prompts/`, `schedule.json` | Emma (and the lead session that set up the tasks); Chief edits `queue/` below the `PIN:` lines | change only when Emma asks; the live agents read these on every shift |
 | `ledger/`, `reports/`, `issues/` | checker, chief, any agent (through `office_log.py`) | append-only |
 | `site/`, `office/`, `tools/`, `docs/`, `hooks/`, `schema/`, `tests/`, `.github/`, `playbooks/`, `README.md` | maintainers | edit freely, keep the checks below green |
@@ -25,11 +26,12 @@ Agent Office: (1) the definitions, rules and log of Emma Zhao's team of schedule
 ## Invariants that are easy to break
 
 1. **The derivation rules exist twice** and must match: `derive_status()` in `tools/office_log.py` and `deriveAt()` in `site/js/data.js` (windows: working 45 min, chat 4 min, done 2 min, blocked 45 min). Change both, then update `docs/protocol.md` and `tests/test_office_log.py`.
-2. **`tools/office_log.py` CLI is an interface** used by unattended sessions (`start|step|say|done|blocked|inbox|commit|issue`). Keep it backward compatible and standard-library only.
-3. **One writer per file.** Nothing except an agent's own shift writes into its `activity/agents/<id>/` folder. `rebuild` must not touch `index.json` files. The sync workflow stages only machine folders and `activity/derived/`.
+2. **`tools/office_log.py` CLI is an interface** used by unattended sessions (`start|step|say|done|blocked|inbox|commit|issue`). Keep it backward compatible and standard-library only. The JSONL block format in shared rule 8 (way B) and in `prompts/chatgpt/*.md` is an interface too: `tools/ingest_pasted_log.py` must keep accepting it.
+3. **One writer per file.** Nothing except an agent's own shift writes into its `activity/agents/<id>/` folder. The one other road is `tools/ingest_pasted_log.py`, which appends that agent's own printed lines, whole file or nothing, as `source: "pasted"`, and never writes a machine's folder. The ingest workflow acts only on pushes by the repository owner and only on the files of that push; do not loosen either check. `rebuild` must not touch `index.json` files. The sync workflow stages only machine folders and `activity/derived/`.
 4. **Relative paths only** in `site/`: it is served from `/agent-office/` on GitHub Pages. No CDN: three.js and fonts are vendored in `site/vendor/` (three r187: `three.module.js` + `three.core.js`, resolved through the import map in `index.html`).
-5. **The event schema** (`schema/event.schema.json`) has `additionalProperties: false`. A new field needs the schema, `validate_event()`, the docs and a test.
+5. **The event schema** (`schema/event.schema.json`) has `additionalProperties: false`. A new field or enum value needs the schema, `validate_event()` / `SOURCES`, the docs and a test (`pasted` was added this way on 2026-12-14; a test compares the schema's enum with `SOURCES`).
 6. **Privacy guard**: `_clean()` and `_clean_url()` in `office_log.py`. Do not weaken them.
+7. **Agent files are provider-neutral.** No product-specific tool names in the body of `agents/*.md` (a test checks), no Notion ids or page locations anywhere in the repository. `prompts/chatgpt/<agent>.md` restates its agent file; change them together.
 
 ## How to check your work
 
@@ -55,7 +57,10 @@ Then **look at the screenshots** (overview, chat, night, mobile, states-fixture)
 
 To add furniture: draw it in `scene.js` with `b.box / b.cyl / b.sphere`, call `nav.block(...)` for its footprint, and add a spot to `rest` if people can use it.
 
-## Known gaps (as of 2026-12-12)
+## Known gaps (as of 2026-12-14)
+
+- No shift has been run in ChatGPT; `prompts/chatgpt/` was written from the agent files and OpenAI's Help Center, not from a live session. The ingest workflow was tested locally (`tests/test_ingest_pasted_log.py`), not yet by a real web-UI commit.
+- `site/js/data.js` and `shifts_last_24h()` count only `source: shift` starts as live shifts; `pasted` shifts are shown in the feed but not counted. Whether to count them is undecided.
 
 - Frame rate was not measured on real hardware (screenshots use software WebGL).
 - The hooks were tested with hand-made payloads, not inside a live Claude Code session.

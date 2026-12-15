@@ -1,7 +1,7 @@
 {
   "timezone_note": "All cron expressions are UTC. The site converts them to the viewer's local time.",
   "set_on": "2026-12-12",
-  "note": "Planned schedule. The Claude scheduled tasks are NOT created yet (creating them needs Emma's approval), so every shift is marked enabled=false. The seven shifts logged on 2026-12-12 were started by hand. Set enabled=true per agent once its scheduled task exists.",
+  "note": "Planned schedule, not running anywhere. The agents are provider-neutral since 2026-12-14: a shift can be run by Claude (prompts/shift_prompt.md) or by ChatGPT (prompts/chatgpt/). No scheduled task has been created in either product, so every shift is enabled=false; the seven shifts logged on 2026-12-12 were started by hand. To enable an agent: create its scheduled task in Claude (playbooks/RUNBOOK.md) or in ChatGPT (prompts/chatgpt/README.md), then set that agent's cron (UTC) and enabled=true here. The crons below are the original 30-a-day plan; docs/HANDOVER_TO_ANOTHER_AI.md recommends a much smaller cadence.",
   "shifts": [
     {
       "agent": "scout",

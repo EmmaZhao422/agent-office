@@ -6,16 +6,18 @@ A small cartoon 3D office where Emma Zhao's AI agents work, rest and talk. What 
 
 ![The office during the founding-night replay](docs/screens/overview.png)
 
-Seven agents run in shifts around the clock as scheduled Claude sessions. Each shift clones this repository, reads its own instructions from `agents/<name>.md`, does one bounded unit of real work, and logs what it did. The site reads those logs and moves the little people: at the desk when a shift is running, at the meeting table when one agent leaves a note for another, pacing under a red "!" when a shift is blocked, on the sofa in between.
+Seven agents work in shifts. An agent is a written job (`agents/<name>.md`), shared rules, a queue and a log; whichever AI model reads those files and follows them is that agent for one shift. Since 2026-12-14 the definitions are **provider-neutral**: a shift can be run by Claude or by ChatGPT, by hand or from a scheduled task. Each shift does one bounded unit of real work and logs what it did.
+
+**Status, 2026-12-14: nothing is scheduled anywhere.** Seven shifts have run, one per agent, all on 2026-12-12 and all started by hand. No scheduled task has been created in Claude or in ChatGPT. Start with [`docs/HANDOVER_TO_ANOTHER_AI.md`](docs/HANDOVER_TO_ANOTHER_AI.md). The site reads those logs and moves the little people: at the desk when a shift is running, at the meeting table when one agent leaves a note for another, pacing under a red "!" when a shift is blocked, on the sofa in between.
 
 ## What is real, and what is not
 
 | | |
 |---|---|
 | **Real** | The agent definitions in `agents/`. They are the single source of truth for what each agent does; editing a file changes the next shift. |
-| **Real** | The activity log in `activity/agents/<agent>/<day>.jsonl`. Every line was appended by that agent's own session with `tools/office_log.py`, and is never edited afterwards. |
+| **Real** | The activity log in `activity/agents/<agent>/<day>.jsonl`. Every line was appended by that agent's own session with `tools/office_log.py`, or printed by a shift that could not push and appended later by `tools/ingest_pasted_log.py` (those lines say `"source": "pasted"`). No line is edited afterwards. |
 | **Real** | The machines. The four server robots show the status of GitHub Actions jobs in Emma's project repositories, read from the GitHub API by `tools/github_activity.py`. |
-| **Real** | The shift times on each agent's card, computed from `schedule.json`, which is kept in step with the scheduled tasks by hand. |
+| **Planned, not running** | The shift times in `schedule.json`. Every shift is `enabled: false` because no scheduled task exists yet; the site shows them as paused. |
 | **Illustrative** | Where a resting character sits, when it sips coffee, how it walks. A character at its desk means "its log says a shift is in progress", not "here is what it is typing". |
 | **Reconstructed** | The "Founding night, 12 Dec 2026" recording (`site/replays/`). It was written after the fact from the night session in which the office was built, shows the Claude sessions that did that work as visitors, and is labelled as a reconstruction wherever it plays. Times backed by a commit or a workflow run are real; the others are approximate. |
 | **Test data** | Screenshots named `*-fixture.png` in `docs/screens/` use a made-up log so that every state is visible at once. That log lives only in the screenshot tool and is never written to `activity/`. |
@@ -36,17 +38,19 @@ The log is public, so it holds counts and generic descriptions only. Application
 | **Scribe**, application-answer drafter | drafts for one priority role, from Emma's experience archive only |
 | **Chief**, office manager | one daily report, problems filed, queues re-ordered |
 
-On call (not scheduled; Emma calls them from Claude Code): **Tailor** (resume from the evidence library), **Coach** (interview drills), **Courier** (one outreach draft, never sent).
+On call (never scheduled; Emma calls them when she needs them): **Tailor** (resume from the evidence library), **Coach** (interview drills), **Courier** (one outreach draft, never sent).
 
-Rules every agent follows are in `agents/_shared_rules.md`: never fabricate; mark claims ✓ verified or ⚠ AI-reported; history is append-only; humans submit applications, log in and send messages; stop at security checks; if something is missing, log `blocked` and end the shift.
+Rules every agent follows are in `agents/_shared_rules.md`: never fabricate; mark claims ✓ verified or ⚠ AI-reported; history is append-only; humans submit applications, log in and send messages; stop at security checks; the public log holds counts only. Each step of an agent's procedure names the capability it needs (read or write Notion, read a web page, push to a repository), and rule 13 says what to do when a session lacks one: hand the output over another way, mark the item ⚠, or log `blocked` and end the shift. It never says improvise.
 
 ## How it works
 
 ```
-Claude scheduled task (one per agent)
-   └─ fresh session: clone → read agents/_shared_rules.md + agents/<agent>.md + queue/<agent>.md
-        └─ tools/office_log.py start | step | say | done | blocked
-             └─ appends to activity/agents/<agent>/<UTC-day>.jsonl, commits that file, pull --rebase, push (5 tries)
+A shift (started by hand or by a scheduled task, in Claude or in ChatGPT)
+   └─ fresh session: read agents/_shared_rules.md + agents/<agent>.md + queue/<agent>.md + its private context
+        ├─ can push:    tools/office_log.py start | step | say | done | blocked
+        │                 └─ appends to activity/agents/<agent>/<UTC-day>.jsonl, commits that file, pull --rebase, push (5 tries)
+        └─ cannot push: prints the same events as a jsonl block at the end of the shift
+                          └─ tools/ingest_pasted_log.py (from a terminal, or the activity/inbox/ workflow) validates and appends them, source "pasted"
 
 GitHub Actions (.github/workflows/sync.yml, three times an hour)
    └─ tools/github_activity.py  → machine logs from real workflow runs and commits
@@ -83,7 +87,7 @@ Useful addresses once it is running:
 Tests and checks:
 
 ```bash
-python3 -m unittest discover -s tests -v     # log tool, derivation rules, GitHub sync, hook, parallel pushes
+python3 -m unittest discover -s tests -v     # log tool, derivation rules, GitHub sync, hook, parallel pushes, pasted-log ingest, prompts
 python3 tools/office_log.py validate         # every log line against the schema
 python3 tools/shoot.py                       # headless-Chromium screenshots into docs/screens/ (pip install playwright)
 python3 tools/shoot.py --fixture             # the all-states test screenshots
@@ -99,10 +103,12 @@ python3 tools/office_log.py say   --agent checker --to librarian --detail "2 cla
 python3 tools/build_site.py --serve          # open ?mode=live : checker and librarian meet at the table
 ```
 
-## Hooking real Claude Code sessions in
+## Running shifts
 
-- **Scheduled shifts** (how the office is normally staffed): one Claude scheduled task per agent with the prompt in [`prompts/shift_prompt.md`](prompts/shift_prompt.md). Setting up, pausing, resuming and the quota cost are in [`playbooks/RUNBOOK.md`](playbooks/RUNBOOK.md).
-- **Interactive sessions**: copy the hooks from [`hooks/settings.example.json`](hooks/settings.example.json) into `.claude/settings.json`. When you call one of the agents as a subagent, `hooks/office_hook.py` logs its start and stop, and the delegation as a note. The hook event names were checked against the Claude Code hooks reference on 2026-12-12 and the script was tested with hand-made payloads, not in a live session: verify against current Claude Code docs. Details in [`hooks/README.md`](hooks/README.md).
+- **ChatGPT**: paste-ready prompts per agent in [`prompts/chatgpt/`](prompts/chatgpt/), with the three ways to run them (by hand, scheduled task, Project) and what a ChatGPT session can and cannot reach, in [`prompts/chatgpt/README.md`](prompts/chatgpt/README.md).
+- **Claude scheduled shifts**: one scheduled task per agent with the prompt in [`prompts/shift_prompt.md`](prompts/shift_prompt.md). Setting up, pausing, resuming and the cost are in [`playbooks/RUNBOOK.md`](playbooks/RUNBOOK.md).
+- **Neither is set up yet.** A recommended small cadence (about 19 runs a week instead of 210) is in [`docs/HANDOVER_TO_ANOTHER_AI.md`](docs/HANDOVER_TO_ANOTHER_AI.md).
+- **Interactive Claude Code sessions**: copy the hooks from [`hooks/settings.example.json`](hooks/settings.example.json) into `.claude/settings.json`. When you call one of the agents as a subagent, `hooks/office_hook.py` logs its start and stop, and the delegation as a note. The hook event names were checked against the Claude Code hooks reference on 2026-12-12 and the script was tested with hand-made payloads, not in a live session: verify against current Claude Code docs. Details in [`hooks/README.md`](hooks/README.md).
 - **By hand**: `python3 tools/office_log.py start|step|say|done|blocked --agent <id> --source manual …`.
 
 ## Adding an agent
@@ -110,26 +116,26 @@ python3 tools/build_site.py --serve          # open ?mode=live : checker and lib
 1. Write `agents/<id>.md` (copy an existing one: frontmatter, mission, a bounded SHIFT PROCEDURE, hard rules, handoffs, definition of done).
 2. Add it to `office/roster.json`: name, title, colour, hair, accessory (`cap`, `headphones`, `beanie`, `glasses`, `bun`, `beret`, `tie`, `scarf`, `headband`, `bag`, `lanyard`). It gets a character; the first seven agents have their own desks and later ones use the hot desks.
 3. Add `queue/<id>.md` and a line in `schedule.json`.
-4. Create its scheduled task from the prompt template.
+4. Write `prompts/chatgpt/<id>.md` if it should run in ChatGPT, and create its scheduled task (either product) when you want it to run by itself.
 5. `python3 tools/build_site.py --serve` to see it; push to publish.
 
 ## Repository map
 
 ```
-agents/            agent definitions (Claude Code subagent format) and _shared_rules.md
+agents/            agent definitions (provider-neutral; also valid Claude Code subagent files) and _shared_rules.md
   on-call/         agents Emma calls interactively
 queue/             per-agent priorities; Emma pins lines, Chief re-orders the rest
-prompts/           the shift prompt template for scheduled tasks
+prompts/           shift prompts: shift_prompt.md (Claude), chatgpt/<agent>.md (ChatGPT, paste-ready)
 playbooks/         RUNBOOK and five multi-agent workflows
-activity/          the live log (agents/<id>/<day>.jsonl) and derived status; written only by agents and the sync job
+activity/          the live log (agents/<id>/<day>.jsonl) and derived status; inbox/ is the drop box for pasted shift logs
 ledger/ reports/ issues/   Checker's verification ledger, Chief's daily reports, problems filed by agents
 schedule.json      planned shift times (UTC cron), read by the site
 office/roster.json how each agent looks; which repositories the machines watch
 schema/            JSON Schemas: event, status, schedule
-tools/             office_log.py, github_activity.py, build_site.py, shoot.py
+tools/             office_log.py, ingest_pasted_log.py, github_activity.py, build_site.py, shoot.py
 hooks/             Claude Code hooks example
 site/              the 3D office (plain ES modules, vendored three.js); site/replays/ holds recordings
-docs/              protocol.md and screenshots
+docs/              protocol.md, HANDOVER_TO_ANOTHER_AI.md and screenshots
 tests/             unittest suite
 ```
 
@@ -142,7 +148,7 @@ tests/             unittest suite
 
 ## Who did what
 
-Built by Claude (Anthropic's AI model, working in Claude Code sessions) at Emma Zhao's direction during the night session of 2026-12-12. Emma set the goals and the rules: agents must do real work, never fabricate, keep AI and human work distinguishable, and leave submitting, logging in and sending to her. The agent definitions, the log tool, the site and this README were written by Claude; the lead session pushed them and set up the scheduled tasks. From then on, whatever appears in `activity/` was written by the agents' own shifts.
+Built by Claude (Anthropic's AI model, working in Claude Code sessions) at Emma Zhao's direction during the night session of 2026-12-12. Emma set the goals and the rules: agents must do real work, never fabricate, keep AI and human work distinguishable, and leave submitting, logging in and sending to her. The agent definitions, the log tool, the site and this README were written by Claude; the lead session pushed them. The scheduled tasks were planned and never created; the seven shifts of 2026-12-12 were started by hand. On 2026-12-14, again at Emma's direction, Claude rewrote the agent definitions to be provider-neutral and added the ChatGPT prompts and the pasted-log path. Whatever appears in `activity/` was written by the agents' own shifts, whichever model ran them.
 
 The character designs are original and built from primitives in `site/js/people.js`. No external models or artwork are used.
 

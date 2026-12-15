@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://emmazhao422.github.io/agent-office/schema/schedule.schema.json",
   "title": "Agent Office shift schedule",
-  "description": "schedule.json at the repo root. Tells the site when each agent's next shift is. It does not start anything: the shifts are started by Claude scheduled tasks (see playbooks/RUNBOOK.md). Keep the two in step.",
+  "description": "schedule.json at the repo root. Tells the site when each agent's next shift is. It does not start anything: shifts are started by scheduled tasks in Claude or ChatGPT, or by hand (see playbooks/RUNBOOK.md). Keep the two in step.",
   "type": "object",
   "required": ["shifts"],
   "properties": {

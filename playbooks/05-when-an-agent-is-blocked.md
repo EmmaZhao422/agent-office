@@ -4,6 +4,8 @@
 
 **What "blocked" means.** The agent's shift could not do its work because something was missing: a connector, a repository, a permission, a page behind a security check. By rule it logs `blocked` with the exact reason and ends the shift. In the office it paces by its desk under a red "!" for 45 minutes; afterwards its row keeps saying "last shift blocked".
 
+**Blocked is not the same as degraded.** Since 2026-12-14 shared rule 13 lists, per capability, what a shift does when it lacks one. Only a missing *core* capability (the agent file names it) ends the shift as `blocked`. A missing output channel does not: a shift that cannot write to Notion prints its output for Emma to paste; a shift that cannot push prints its log as a `jsonl` block (in that case step 1 below is a `blocked` line inside that block). Both end `done`, and the `done` detail says what was not written.
+
 | Step | Who | What happens |
 |---|---|---|
 | 1 | the agent | `office_log.py blocked --detail "<exactly what was missing>"`. Nothing else: no workaround, no guess at what the missing thing would have said. |
@@ -15,7 +17,7 @@
 
 | Logged reason | Fix | Who |
 |---|---|---|
-| Notion connector not available | Connect Notion in the environment the scheduled task runs in | Emma |
+| Notion cannot be read (no connector or app in this session) | Connect Notion where the shift runs: the Claude task's environment, or Settings > Plugins > Notion in ChatGPT | Emma |
 | Repository could not be attached or cloned | Give that task's environment access to the repository | Emma |
 | No data yet (ingest or crawl has not run) | Nothing: the machine's first run fixes it. If the machine keeps failing, that is a problem in the project repository | The project's workflow |
 | Push failed repeatedly | Usually transient; the next log call pushes again. If it repeats, re-attach the repository with push access | Emma |
