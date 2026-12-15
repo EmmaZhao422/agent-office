@@ -74,8 +74,8 @@ After changing a task's time, change the same line in `schedule.json` so the sit
 
 ## Pausing and resuming
 
-- **Pause one agent:** open the scheduled-tasks list of the product that runs it (Claude's scheduled tasks, or **Scheduled** in ChatGPT), find `office: <agent>`, and pause it. Set `"enabled": false` for it in `schedule.json`. Its character will stay on the sofa and its card will say paused.
-- **Pause everything:** pause all seven tasks. The site banner will change from "Live: N shifts in the last 24 h" to a replay notice once 24 hours pass with no shifts.
+- **Pause one agent:** open the scheduled-tasks list of the product that runs it (Claude's scheduled tasks, or **Scheduled** in ChatGPT), find `office: <agent>`, and pause it. Set `"enabled": false` for it in `schedule.json`. Its character will rest and its row will say "no schedule yet".
+- **Pause everything:** pause all seven tasks. Once 24 hours pass with no shifts, the site banner changes from "Live: N shifts in the last 24 h" to "No shifts in the last 24 h", says whether the scheduled tasks are enabled (from `schedule.json`), gives the time of the last real shift, and offers a replay of that day's real log.
 - **Resume:** enable the task again and set `"enabled": true`.
 - **Stop a shift that is running:** end that session or chat. The log will show a `start` with no `done`; chief reports it as unfinished the next day. That is the honest record; do not edit the log to tidy it.
 
@@ -102,7 +102,7 @@ If the usage limit is reached, shifts will fail to start or stop early. The site
 | `blocked: … Notion …` | The session could not read Notion | Connect Notion for that environment or account (Claude: the task's environment; ChatGPT: Settings > Plugins > Notion), then run the shift once |
 | `start` with no `done` | Session ended early or was stopped | Read the session transcript; chief will flag it |
 | "push failed after 5 tries" in a transcript | Many agents pushing at once, or lost push access | The next log call pushes again; if it repeats, re-attach the repository |
-| Site says "Replay" although agents ran | raw.githubusercontent.com caches for a few minutes; or the files are not on `main` | Wait five minutes; check `activity/agents/<agent>/` on GitHub |
+| Site says "No shifts in the last 24 h" although agents ran | raw.githubusercontent.com caches for a few minutes; or the files are not on `main` | Wait five minutes; check `activity/agents/<agent>/` on GitHub |
 | Machines show no status | The sync workflow has not run | Run the "Sync activity and publish site" workflow by hand |
 
 ## Adding a new agent

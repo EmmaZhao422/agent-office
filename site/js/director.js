@@ -6,6 +6,7 @@
 //   done     -> stands up and cheers
 import * as THREE from 'three';
 import { Person, Machine } from './people.js';
+import { screenTexture, stickerTexture, Cat } from './props.js';
 
 const REST_PREF = {
   scout: ['window-1', 'coffee-1', 'sofa-1'], radar: ['sofa-2', 'bean-1', 'coffee-2'], atlas: ['bean-2', 'sofa-3', 'window-2'],
@@ -34,6 +35,20 @@ export class Director {
       const flag = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.11, 0.012), mat); flag.position.set(d.x + 0.59, 1.02, d.zDesk + d.faceSign * 0.18);
       world.scene.add(pad, pole, flag);
     });
+    // what each agent's monitor shows while it is on shift, and a sticker on the back of the monitor (see props.js)
+    const stickerGeo = new THREE.CircleGeometry(0.13, 24);
+    office.agents.forEach((a, i) => {
+      const d = world.own[i]; if (!d) return;
+      d.tex = screenTexture(a.id, a.color);
+      const st = stickerTexture(a.id, a.color);
+      if (st) {
+        const s = new THREE.Mesh(stickerGeo, new THREE.MeshBasicMaterial({ map: st }));
+        s.position.set(d.x + 0.17, 1.2, d.zMon + d.faceSign * 0.0235); s.rotation.y = d.faceSign > 0 ? 0 : Math.PI; s.rotation.z = (i % 2 ? 1 : -1) * 0.12;
+        world.scene.add(s);
+      }
+    });
+    this.guestTex = screenTexture('guest', '#1b8f81');
+    this.cat = new Cat(world.scene, world.nav);
     // confetti for finished shifts: one instanced mesh, 72 flakes shared by everyone
     const N = 72;
     this.flakes = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.09, 0.05), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), N);
@@ -167,6 +182,7 @@ export class Director {
       p.update(dt, t, o);
     }
     for (const m of this.machines.values()) m.update(dt, t, o);
+    this.cat.update(dt, t, o);
     // confetti
     if (!o.reduced) for (const p of this.people.values()) {
       if (p.act === 'celebrate' && !p.walking) { if (t > (p.nextBurst || 0)) { this.burst(p); p.nextBurst = t + 1.3; } }
@@ -185,11 +201,17 @@ export class Director {
     for (const d of [...this.w.own, ...this.w.hot]) {
       const who = d.used ? this.people.get(d.used) : null;
       const on = who && !who.walking && who.act === 'type';
+      const mat = d.screen.material;
       if (on) {
-        const f = o.reduced ? 0.85 : 0.8 + 0.2 * Math.sin(t * 5 + d.x * 3) * Math.sin(t * 1.7 + d.x);
-        this.screenOn.set('#eafff9').lerp(this.tmp.set(who.def.color), 0.28).multiplyScalar(f);
-        d.screen.material.color.copy(this.screenOn);
-      } else d.screen.material.color.set(this.w.night > 0.5 ? '#16201f' : '#22302f');
+        // the agent's own picture at its own desk; plain lines of code for a guest at a hot desk
+        const tex = d.tex && this.ownIds[this.w.own.indexOf(d)] === who.id ? d.tex : this.guestTex;
+        if (mat.map !== tex) { mat.map = tex; mat.needsUpdate = true; }
+        const f = o.reduced ? 0.95 : 0.93 + 0.07 * Math.sin(t * 5 + d.x * 3) * Math.sin(t * 1.7 + d.x);
+        mat.color.setScalar(f);
+      } else {
+        if (mat.map) { mat.map = null; mat.needsUpdate = true; }
+        mat.color.set(this.w.night > 0.5 ? '#16201f' : '#22302f');
+      }
     }
   }
 }

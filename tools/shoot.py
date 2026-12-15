@@ -31,7 +31,10 @@ SHOTS = {
     "chat":       ("?replay=founding-night&at=2026-12-12T09:24:40Z&speed=0&hour=15&still&agent=researcher", (1440, 900), 9000, ["zoom-meet"]),
     "night":      ("?replay=founding-night&at=2026-12-12T10:13:00Z&speed=0&hour=22.5&still", (1440, 900), 5000, []),
     "live":       ("?mode=live&hour=10&still", (1440, 900), 5000, []),
-    "demo":       ("?hour=17.6", (1440, 900), 14000, []),          # what a first-time visitor sees when no shift ran in 24 h
+    "quiet":      ("?hour=17.6&still", (1440, 900), 6000, []),      # what a first-time visitor sees when no shift ran in 24 h
+    "real-day":   ("?replay=last-real-day&t=0.03&speed=0&hour=11&still", (1440, 900), 6000, []),   # the real log of the last day with shifts
+    "quiet-mobile": ("?hour=11&still", (390, 844), 6000, []),
+    "agents":     ("agents/", (1440, 900), 1500, []),               # the generated Agents page (no 3D scene)
     "mobile":     ("?replay=founding-night&at=2026-12-12T09:36:00Z&speed=0&hour=15&still", (390, 844), 5000, []),
     "mobile-card": ("?replay=founding-night&at=2026-12-12T09:41:30Z&speed=0&hour=15&still&agent=lead", (390, 844), 5000, []),
 }

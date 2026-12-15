@@ -47,15 +47,21 @@ Then **look at the screenshots** (overview, chat, night, mobile, states-fixture)
 
 ## Site code map (`site/js/`)
 
-- `data.js`: fetching (live log, recordings), `deriveAt`, cron, URL parameters (`replay`, `at`, `t`, `speed`, `hour`, `now`, `agent`, `mode`, `local`, `still`).
+- `data.js`: fetching (live log, day indexes, one real day for replay, recordings), `deriveAt`, cron, URL parameters (`replay` = `last-real-day` | `recent` | a recording id, `at`, `t`, `speed`, `hour`, `now`, `agent`, `mode`, `local`, `still`).
 - `scene.js`: renderer, camera, day/night lighting, the whole static office (merged into two meshes through `batch.js`), the list of desks, meeting seats and rest spots, the nav grid.
 - `nav.js`: grid A* with string pulling.
 - `people.js`: `Person` (procedural character, poses, walking) and `Machine`.
-- `director.js`: state → where each person goes; meeting-pair seating; monitor glow; confetti.
+- `director.js`: state → where each person goes; meeting-pair seating; monitor pictures; confetti.
+- `props.js`: decoration that never claims to be activity: the drawing each monitor shows during a shift, the sticker on the back of each monitor, the office cat. The wall clock (viewer's local time) is in `scene.js`.
 - `overlay.js`: HTML name tags, task labels, speech bubbles, with collision avoidance.
-- `ui.js`: team list, feed, agent card, timeline. `main.js`: boot, modes, frame loop.
+- `ui.js`: team list, feed, agent card, timeline, the banner and its one action button. `main.js`: boot, modes (live, quiet, replay), frame loop.
+- `site/css/agents.css` styles `agents/index.html`, which does not exist in `site/`: `tools/build_site.py` generates it from `agents/*.md`, `schedule.json` and the log. Change the generator, not the output.
 
 To add furniture: draw it in `scene.js` with `b.box / b.cyl / b.sphere`, call `nav.block(...)` for its footprint, and add a spot to `rest` if people can use it.
+
+## Rules for the decoration
+
+Anything drawn that is not derived from the log (cat, clock, monitor pictures, where someone rests) must be named as decoration in the README table and the "What is real here" dialog, must not carry a name tag or appear in the team list or feed, and must stand still under `prefers-reduced-motion`.
 
 ## Known gaps (as of 2026-12-14)
 
@@ -65,5 +71,7 @@ To add furniture: draw it in `scene.js` with `b.box / b.cyl / b.sphere`, call `n
 - Frame rate was not measured on real hardware (screenshots use software WebGL).
 - The hooks were tested with hand-made payloads, not inside a live Claude Code session.
 - Whether the `gh` CLI works in scheduled sessions is unverified; `office_log.py issue` falls back to files under `issues/`.
-- The sync workflow had not yet run on GitHub when this was written; `EmmaZhao422/trial-watch` could not be read from the build session, so that machine's repository name is unconfirmed.
+- The sync workflow runs on GitHub, but its schedule fires far less often than the three times an hour it asks for (three scheduled runs in the two days after 2026-12-12), so the published copy and the machines' status can be many hours old. A push to `site/`, `tools/`, `office/`, `agents/`, `schema/` or `schedule.json` runs it at once.
+- The scheduled tasks for the agents do not exist yet (`schedule.json`: every shift `enabled: false`). `agents/README.md` and the shift prompt still describe the agents as running around the clock; those files are Emma's to change.
+- Keyboard and screen-reader support was checked with scripted focus walks and the accessibility tree, not with a person using a screen reader.
 - The founding-night recording is a reconstruction with approximate times.

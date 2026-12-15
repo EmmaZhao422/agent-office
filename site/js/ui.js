@@ -4,6 +4,20 @@ import { fmtClock, fmtAgo, clip } from './data.js';
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const safeUrl = u => (typeof u === 'string' && /^https:\/\//.test(u)) ? u : null;
+// Replace an element's content without losing the keyboard user's place: the lists are rebuilt often
+// (every quarter second during a fast replay), and plain innerHTML would drop focus each time.
+function swap(el, html) {
+  const a = document.activeElement;
+  let sel = null;
+  if (a && a !== el && el.contains(a)) {
+    if (a.dataset.id) sel = `[data-id="${CSS.escape(a.dataset.id)}"]`;
+    else if (a.classList.contains('close')) sel = '.close';
+    else if (a.getAttribute('href')) sel = `a[href="${CSS.escape(a.getAttribute('href'))}"]`;
+  }
+  el.innerHTML = html;
+  if (sel) { const n = el.querySelector(sel); if (n) n.focus({ preventScroll: true }); }
+}
+
 export const STATE_WORD = { working: 'working', chatting: 'talking', resting: 'resting', blocked: 'blocked', done: 'done' };
 const VERB_WORD = { start: 'started', step: 'progress', say: 'said', done: 'finished', blocked: 'blocked', note: 'note' };
 
@@ -12,7 +26,7 @@ export class UI {
     this.office = office; this.h = h;
     this.sig = { roster: '', machines: '', feed: '', card: '' };
     this.el = { roster: $('#roster'), machines: $('#machines'), feed: $('#feed'), card: $('#card'), banner: $('#banner'),
-      bannerText: $('#banner-text'), rec: $('#rec'), play: $('#play'), clock: $('#clock'), lanes: $('#lanes'), head: $('#playhead'),
+      bannerText: $('#banner-text'), bannerAct: $('#banner-act'), rec: $('#rec'), play: $('#play'), clock: $('#clock'), lanes: $('#lanes'), head: $('#playhead'),
       scrub: $('#scrub'), t0: $('#t0'), t1: $('#t1'), tnote: $('#t-note'), feedNote: $('#feed-note') };
     const pick = e => { const b = e.target.closest('[data-id]'); if (b) h.onPick(b.dataset.id); };
     this.el.roster.addEventListener('click', pick); this.el.machines.addEventListener('click', pick);
@@ -23,6 +37,7 @@ export class UI {
     for (const b of document.querySelectorAll('#speeds button')) b.addEventListener('click', () => h.onSpeed(Number(b.dataset.speed)));
     this.el.scrub.addEventListener('input', () => h.onScrub(this.el.scrub.value / 1000));
     $('#about-btn').addEventListener('click', () => $('#about').showModal());
+    this.el.bannerAct.addEventListener('click', () => h.onBannerAct(this.el.bannerAct.dataset.what));
     $('#lnk-agents').href = `https://github.com/${office.repo}/tree/main/agents`;
     document.body.dataset.tab = 'team';
     for (const b of document.querySelectorAll('#tabs button')) b.addEventListener('click', () => {
@@ -33,9 +48,15 @@ export class UI {
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !this.el.card.hidden) h.onPick(null); });
   }
 
-  setBanner(mode, text) {
+  // action: { what, label } adds one button next to the banner text (replay the last real day / back to now)
+  setBanner(mode, text, action) {
     if (this.el.banner.dataset.mode !== mode) this.el.banner.dataset.mode = mode;
     if (this.el.bannerText.textContent !== text) this.el.bannerText.textContent = text;
+    const b = this.el.bannerAct;
+    if (!action) { if (!b.hidden) b.hidden = true; return; }
+    if (b.hidden) b.hidden = false;
+    if (b.dataset.what !== action.what) b.dataset.what = action.what;
+    if (b.textContent !== action.label) b.textContent = action.label;
   }
 
   // items: [{ def, st, kind, meta }]
@@ -43,12 +64,12 @@ export class UI {
     const html = items.map(({ def, st, kind, meta }) => {
       const line2 = st.state === 'resting' ? def.title : (st.task || def.title);
       return `<li><button class="row" type="button" data-id="${esc(def.id)}" data-kind="${kind}" data-state="${st.state}" ${selected === def.id ? 'aria-current="true"' : ''}>
-        <span class="face" style="--agent:${esc(def.color)}">${kind === 'machine' ? 'CI' : esc((def.name || '?')[0].toUpperCase())}</span>
-        <span><span class="l1"><span class="nm">${esc(def.name)}</span><span class="st">${STATE_WORD[st.state]}</span></span>
-        <span class="l2">${esc(clip(line2, 60))}</span><span class="l3">${esc(meta || '')}</span></span></button></li>`;
+        <span class="face" aria-hidden="true" style="--agent:${esc(def.color)}">${kind === 'machine' ? 'CI' : esc((def.name || '?')[0].toUpperCase())}</span>
+        <span><span class="l1"><span class="nm">${esc(def.name)}</span><span class="sr">, </span><span class="st">${STATE_WORD[st.state]}</span><span class="sr">. </span></span>
+        <span class="l2">${esc(clip(line2, 60))}</span><span class="sr">. </span><span class="l3">${esc(meta || '')}</span></span></button></li>`;
     }).join('');
     const key = target === this.el.roster ? 'roster' : 'machines';
-    if (html !== this.sig[key]) { this.sig[key] = html; target.innerHTML = html; }
+    if (html !== this.sig[key]) { this.sig[key] = html; swap(target, html); }
   }
 
   feedItem(e, defOf, withDay) {
@@ -62,7 +83,7 @@ export class UI {
       : `<span class="txt">${esc(verb === 'step' ? (e.detail || e.task) : e.task)}</span>${verb !== 'step' && e.detail ? `<span class="det">${esc(e.detail)}</span>` : ''}`;
     return `<li data-state="${esc(e.state)}"><time datetime="${esc(e.ts)}" title="${esc(e.ts)}">${fmtClock(e.t, withDay).replace(', ', '<br>')}</time><div>
       <span class="who" style="--agent:${esc(d.color)}"><i></i>${esc(d.name)}</span> <span class="verb">${VERB_WORD[verb] || esc(verb)}${to}</span>${src}
-      ${main}${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">open result</a>` : ''}</div></li>`;
+      ${main}${url ? `<a href="${esc(url)}" target="_blank" rel="noopener" aria-label="open result: ${esc(d.name)}, ${esc(clip(e.task || '', 50))} (new tab)">open result</a>` : ''}</div></li>`;
   }
 
   renderFeed(events, defOf, note, emptyText) {
@@ -72,13 +93,21 @@ export class UI {
     this.sig.feed = sig;
     this.el.feedNote.textContent = note || '';
     const span = last.length ? last[0].t - last[last.length - 1].t : 0;
-    this.el.feed.innerHTML = last.length ? last.map(e => this.feedItem(e, defOf, span > 20 * 3600e3)).join('')
-      : `<li><span class="empty">${esc(emptyText || 'Nothing logged yet.')}</span></li>`;
+    swap(this.el.feed, last.length ? last.map(e => this.feedItem(e, defOf, span > 20 * 3600e3)).join('')
+      : `<li><span class="empty">${esc(emptyText || 'Nothing logged yet.')}</span></li>`);
   }
 
   renderCard(c) {
     const el = this.el.card;
-    if (!c) { if (!el.hidden) { el.hidden = true; el.innerHTML = ''; this.sig.card = ''; } return; }
+    if (!c) {
+      if (!el.hidden) {
+        const had = el.contains(document.activeElement), id = this.cardId;
+        el.hidden = true; el.innerHTML = ''; this.sig.card = ''; this.cardId = null;
+        // closing by keyboard: put focus back on the row that opened the card
+        if (had && id) { const row = document.querySelector(`.rows [data-id="${CSS.escape(id)}"]`); if (row) row.focus({ preventScroll: true }); }
+      }
+      return;
+    }
     const { def, st, kind, meta, events, defOf, shift } = c;
     const kinds = { shift: 'Scheduled shift agent', 'on-call': 'On-call agent', machine: 'Machine (GitHub Actions job)', guest: 'Visiting Claude session' };
     const nowLine = st.state === 'resting' ? (st.hasEvents ? 'Resting between shifts' : 'No activity in this log yet')
@@ -86,6 +115,7 @@ export class UI {
       : esc(st.task || '');
     const rules = (def.rules || []).slice(0, 6).map(r => `<li>${esc(r)}</li>`).join('');
     const links = [];
+    if (kind === 'shift' || kind === 'on-call') links.push(`<a href="./agents/#${esc(def.id)}">Full profile: what it does and its rules</a>`);
     if (def.file) links.push(`<a href="https://github.com/${esc(this.office.repo)}/blob/main/${esc(def.file)}" target="_blank" rel="noopener">Agent file</a>`);
     if (kind !== 'guest') links.push(`<a href="https://github.com/${esc(this.office.repo)}/tree/main/activity/agents/${esc(def.id)}" target="_blank" rel="noopener">Raw log</a>`);
     if (def.repo) links.push(`<a href="https://github.com/${esc(def.repo)}/actions" target="_blank" rel="noopener">Workflow runs</a>`);
@@ -93,8 +123,8 @@ export class UI {
     for (const e of events.slice().reverse()) { const u = safeUrl(e.artifact_url); if (u && !seen.has(u) && seen.size < 3) { seen.add(u); links.push(`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(clip(u.replace(/^https:\/\/(www\.)?github\.com\//, ''), 38))}</a>`); } }
     const html = `
       <button class="close" type="button" aria-label="Close">×</button>
-      <div class="card-head" data-state="${st.state}"><span class="face" style="--agent:${esc(def.color)}">${kind === 'machine' ? 'CI' : esc((def.name || '?')[0].toUpperCase())}</span>
-        <div><h2>${esc(def.name)}</h2><p>${esc(def.title || '')}</p></div></div>
+      <div class="card-head" data-state="${st.state}"><span class="face" aria-hidden="true" style="--agent:${esc(def.color)}">${kind === 'machine' ? 'CI' : esc((def.name || '?')[0].toUpperCase())}</span>
+        <div><h2 tabindex="-1">${esc(def.name)}</h2><p>${esc(def.title || '')}</p></div></div>
       <div class="card-body">
         <div class="now" data-state="${st.state}"><b>${STATE_WORD[st.state]}</b> ${nowLine}
           ${st.detail && st.state !== 'resting' ? `<p>${esc(st.detail)}</p>` : ''}<p>${esc(meta || '')}</p></div>
@@ -108,9 +138,13 @@ export class UI {
       </div>`;
     if (html === this.sig.card) return;
     const keep = el.querySelector('.card-body')?.scrollTop || 0;
-    this.sig.card = html; el.innerHTML = html; el.hidden = false;
+    const fresh = this.cardId !== def.id, fromList = fresh && document.activeElement && document.activeElement.closest && document.activeElement.closest('.rows');
+    this.sig.card = html; swap(el, html); el.hidden = false; this.cardId = def.id;
+    el.setAttribute('aria-label', `${def.name}: details`);
     const body = el.querySelector('.card-body'); if (body) body.scrollTop = keep;
     el.querySelector('.close').addEventListener('click', () => this.h.onPick(null));
+    // opened from the team list with the keyboard: move into the card, so the next Tab reads it
+    if (fromList) el.querySelector('h2').focus({ preventScroll: true });
   }
 
   setControls({ mode, recs, recId, playing, speed, liveOk }) {
@@ -128,7 +162,7 @@ export class UI {
     const f = t1 > t0 ? Math.min(1, Math.max(0, (t - t0) / (t1 - t0))) : 1;
     this.el.head.style.left = `calc(${(f * 100).toFixed(2)}% - 1px)`;
     if (document.activeElement !== this.el.scrub || !this.dragging) this.el.scrub.value = String(Math.round(f * 1000));
-    if (this.el.clock.textContent !== label) this.el.clock.textContent = label;
+    if (this.el.clock.textContent !== label) { this.el.clock.textContent = label; this.el.scrub.setAttribute('aria-valuetext', label); }
     const long = t1 - t0 > 20 * 3600e3;
     const a = fmtClock(t0, long), b = fmtClock(t1, long);
     if (this.el.t0.textContent !== a) this.el.t0.textContent = a;

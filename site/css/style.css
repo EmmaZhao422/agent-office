@@ -84,12 +84,19 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 2px; 
 .brand { padding: 8px 16px 9px; border-radius: 16px; background: var(--ink); color: var(--paper); box-shadow: var(--shadow); }
 .brand h1 { font-size: 24px; font-weight: 750; letter-spacing: -.02em; font-variation-settings: "wdth" 90; }
 .brand p { margin: 2px 0 0; font-size: 12px; opacity: .78; }
-#banner { display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px 7px 10px; border-radius: 999px; background: var(--panel); backdrop-filter: blur(10px); box-shadow: var(--shadow); font-size: 13px; max-width: min(56vw, 640px); }
+#banner { display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px 7px 10px; border-radius: 999px; background: var(--panel); backdrop-filter: blur(10px); box-shadow: var(--shadow); font-size: 13px; max-width: min(40vw, 560px); }
 #banner .lamp { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--ink-2); }
 #banner[data-mode="live"] .lamp { background: #2fbf71; box-shadow: 0 0 0 0 rgba(47, 191, 113, .6); animation: live 2s ease-out infinite; }
 #banner[data-mode="replay"] .lamp { background: var(--accent); border-radius: 2px; }
-#banner[data-mode="demo"] { background: var(--accent); color: var(--accent-ink); }
-#banner[data-mode="demo"] .lamp { background: var(--accent-ink); border-radius: 2px; }
+#banner[data-mode="demo"], #banner[data-mode="quiet"] { background: var(--accent); color: var(--accent-ink); }
+#banner[data-mode="demo"] .lamp, #banner[data-mode="quiet"] .lamp { background: var(--accent-ink); border-radius: 2px; }
+#banner[data-mode="quiet"] { border-radius: 16px; font-weight: 700; }
+.act { flex: none; border: 0; padding: 8px 14px; border-radius: 999px; background: var(--ink); color: var(--paper); font-family: var(--display); font-weight: 700; font-size: 13px; box-shadow: var(--shadow); min-height: 34px; }
+.act:hover { background: color-mix(in srgb, var(--ink) 86%, var(--accent)); }
+.top-links { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.top-links .ghost { margin-left: 0; color: var(--ink); white-space: nowrap; }
+.brand p { white-space: nowrap; }
+.act { white-space: nowrap; }
 #banner[data-mode="error"] .lamp { background: var(--blocked); }
 @keyframes live { 100% { box-shadow: 0 0 0 9px rgba(47, 191, 113, 0); } }
 .ghost { margin-left: auto; border: 0; padding: 7px 13px; border-radius: 999px; background: var(--panel); backdrop-filter: blur(10px); box-shadow: var(--shadow); font-size: 13px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
@@ -185,6 +192,7 @@ dialog .close { position: absolute; right: 12px; top: 12px; width: 32px; height:
 #fallback[hidden] { display: none; }
 .fb-box { max-width: 420px; padding: 22px 24px; border-radius: 20px; background: var(--paper); color: var(--ink); box-shadow: var(--shadow); text-align: left; }
 .fb-box h2 { font-size: 22px; margin-bottom: 8px; }
+.fb-noscript { margin: 20vh auto; }
 .fb-box p { margin: 0; }
 
 #tabs { display: none; }
@@ -204,7 +212,9 @@ dialog .close { position: absolute; right: 12px; top: 12px; width: 32px; height:
   .brand { padding: 6px 12px 7px; border-radius: 13px; }
   .brand h1 { font-size: 19px; } .brand p { display: none; }
   .ghost { padding: 6px 10px; font-size: 12px; }
+  .top-links { gap: 5px; }
   #banner { order: 3; flex-basis: 100%; max-width: none; font-size: 12px; padding: 5px 10px 5px 8px; border-radius: 12px; }
+  .act { order: 4; font-size: 12px; padding: 6px 12px; min-height: 32px; }
   #tabs { display: flex; position: fixed; z-index: 6; left: var(--gap); bottom: calc(var(--list-h) + var(--tl-h, 96px) + var(--gap) * 3); gap: 4px; padding: 3px; background: var(--panel); backdrop-filter: blur(12px); border-radius: 999px; box-shadow: var(--shadow); width: fit-content; }
   #tabs button { border: 0; background: transparent; padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: 13px; color: var(--ink-2); min-height: 32px; }
   #tabs button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }

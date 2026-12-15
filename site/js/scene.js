@@ -161,7 +161,7 @@ export function createWorld(canvas, opts = {}) {
     screen.position.set(x, 1.17, zMon - face * 0.026);
     screen.rotation.y = face > 0 ? Math.PI : 0;
     scene.add(screen);
-    const d = { x, z: zChar, face: face > 0 ? 0 : Math.PI, approach: [x, zChar - face * 0.85], screen, zDesk, faceSign: face };
+    const d = { x, z: zChar, face: face > 0 ? 0 : Math.PI, approach: [x, zChar - face * 0.85], screen, zDesk, faceSign: face, zMon };
     desks.push(d);
     return d;
   }
@@ -291,6 +291,28 @@ export function createWorld(canvas, opts = {}) {
   b.box(1.5, 1.0, 0.05, -0.9, 1.9, ROOM.minZ + 0.04, C.wood);
   for (let i = 0; i < 8; i++) b.box(0.26, 0.2, 0.012, -1.4 + (i % 4) * 0.33, 2.12 - Math.floor(i / 4) * 0.4, ROOM.minZ + 0.075, ['#f6c453', '#9ad0c2', '#ef8f7c', '#fbfaf6', '#b9a4e3'][(i * 3) % 5], (i % 3 - 1) * 0.0);
 
+  // ---- wall clock (back wall, between the machines and the whiteboard): shows the viewer's own time ----
+  const CK = { x: 4.3, y: 2.42, z: ROOM.minZ + 0.05 };
+  const faceOn = E(Math.PI / 2, 0, 0);
+  b.cyl(0.43, 0.43, 0.07, CK.x, CK.y, CK.z, C.dark, 32, faceOn);
+  b.cyl(0.38, 0.38, 0.08, CK.x, CK.y, CK.z, C.white, 32, faceOn);
+  for (let i = 0; i < 12; i++) {
+    const a = i * Math.PI / 6, r = 0.31, big = i % 3 === 0;
+    b.cyl(big ? 0.028 : 0.015, big ? 0.028 : 0.015, 0.09, CK.x + Math.sin(a) * r, CK.y + Math.cos(a) * r, CK.z, big ? C.dark : C.metal, 8, faceOn);
+  }
+  b.cyl(0.035, 0.035, 0.12, CK.x, CK.y, CK.z, '#d5573b', 10, faceOn);
+  const handMat = new THREE.MeshBasicMaterial({ color: 0x2a3336 });
+  const hand = (len, wid, z) => {   // pivot at the centre of the face, pointing at 12
+    const g = new THREE.BoxGeometry(wid, len, 0.012); g.translate(0, len / 2 - 0.035, 0);
+    const m = new THREE.Mesh(g, handMat); m.position.set(CK.x, CK.y, CK.z + z); scene.add(m); return m;
+  };
+  const hourHand = hand(0.21, 0.04, 0.05), minuteHand = hand(0.31, 0.026, 0.058);
+  function setClock(hours, minutes) {   // viewed from the room, clockwise is a negative turn about z
+    minuteHand.rotation.z = -(minutes / 60) * Math.PI * 2;
+    hourHand.rotation.z = -((hours % 12) / 12 + minutes / 720) * Math.PI * 2;
+  }
+  setClock(10, 10);
+
   const staticMesh = b.build(); staticMesh.castShadow = true; staticMesh.receiveShadow = true; scene.add(staticMesh);
   const flatMesh = flat.build(); flatMesh.receiveShadow = true; scene.add(flatMesh);
 
@@ -385,6 +407,6 @@ export function createWorld(canvas, opts = {}) {
     controls.update(dt);
   }
 
-  return { renderer, scene, camera, controls, nav, own, hot, meet, rest, machineSlots, setTimeOfDay, resize, setDistance, focus, tick,
+  return { renderer, scene, camera, controls, nav, own, hot, meet, rest, machineSlots, setTimeOfDay, setClock, resize, setDistance, focus, tick,
     get night() { return night; } };
 }

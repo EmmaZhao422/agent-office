@@ -1,6 +1,6 @@
 // main.js - boot, modes (live / replay), and the frame loop.
 import * as THREE from 'three';
-import { params, nowMs, loadOffice, LiveLog, loadReplay, deriveAt, groupByAgent, shiftsInLast24h, nextCron, fmtClock, fmtAgo, clip } from './data.js';
+import { params, nowMs, loadOffice, LiveLog, loadReplay, deriveAt, groupByAgent, shiftsInLast24h, nextCron, fmtClock, fmtDayClock, fmtAgo, clip } from './data.js';
 import { createWorld, webglAvailable } from './scene.js';
 import { Director } from './director.js';
 import { Overlay } from './overlay.js';
@@ -29,6 +29,7 @@ async function boot() {
     onPlay: () => { if (S.mode === 'replay') { S.playing = !S.playing; if (S.playing && S.simT >= S.ds.t1) { S.simT = S.ds.t0; S.snapNext = true; } controls(); } },
     onSpeed: n => { S.speed = n; controls(); },
     onScrub: f => scrub(f), onLayout: () => layout(),
+    onBannerAct: what => { if (what === 'replay-last') openRecording('last-real-day', { user: true }); else setMode('live', { user: true }); },
   });
 
   const canvas = document.getElementById('scene');
@@ -57,25 +58,19 @@ async function boot() {
   // data
   S.live = new LiveLog(office);
   await S.live.refresh();
-  S.recs = [{ id: 'recent', title: 'Last 48 hours (real log)', real: true }, ...office.replays.map(r => Object.assign({}, r))];
-  const now = nowMs();
-  const n24 = shiftsInLast24h(S.live.events, now);
-  const want = params.replay || (params.mode === 'replay' ? 'recent' : null);
+  buildRecs();
+  // The page always opens on the present. When nothing has run in the last 24 h the banner says so and
+  // offers the real log of the last day that had shifts; nothing is replayed unless the visitor asks.
+  const want = params.replay || (params.mode === 'replay' ? defaultReal() : null);
   if (want) await openRecording(want, {});
-  else if (params.mode === 'live' || n24 > 0) setMode('live', {});
-  else {
-    // nothing real in the last 24 h: say so, and play the recording instead
-    const demo = S.recs.find(r => !r.real);
-    if (demo) { await openRecording(demo.id, { demo: true }); }
-    else setMode('live', {});
-  }
+  else setMode('live', {});
   if (params.speed != null) { const v = Number(params.speed); if (v === 0) S.playing = false; else if ([1, 10, 60].includes(v)) S.speed = v; }
   if (params.t != null && S.mode === 'replay') { S.simT = S.ds.t0 + (S.ds.t1 - S.ds.t0) * Math.min(1, Math.max(0, Number(params.t))); S.snapNext = true; }
   if (params.at && S.mode === 'replay' && !isNaN(Date.parse(params.at))) { S.simT = Math.min(S.ds.t1, Math.max(S.ds.t0, Date.parse(params.at))); S.snapNext = true; }
   if (params.select) select(params.select);
   controls();
   setInterval(poll, POLL_MS);
-  setInterval(lighting, 60000);
+  setInterval(lighting, 20000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { S.prev = performance.now(); poll(); } });
   S.prev = performance.now();
   requestAnimationFrame(frame);
@@ -92,6 +87,8 @@ function lighting() {
     return;
   }
   S.world.setTimeOfDay(hour);
+  // the wall clock shows the viewer's local time (or the forced hour, for repeatable screenshots)
+  if (params.hour != null) S.world.setClock(Math.floor(hour), Math.round((hour % 1) * 60)); else S.world.setClock(d.getHours(), d.getMinutes());
   S.lastLanes = 0;
 }
 
@@ -141,8 +138,30 @@ function liveDataset() {
   return dataset(S.live.events, now - 24 * 3600e3, now);
 }
 
+// Recordings on offer: the real log of the last day that had shifts, the last 48 hours, then the reconstructions.
+function buildRecs() {
+  const last = S.last = S.live.lastShift();
+  const keep = new Map((S.recs || []).map(r => [r.id, r]));
+  const recs = [];
+  if (last) {
+    const label = new Date(last.day + 'T12:00:00Z').toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+    const old = keep.get('last-real-day');
+    recs.push(old && old.day === last.day ? old : { id: 'last-real-day', title: `Last real day, ${label} (real log)`, real: true, day: last.day,
+      note: `the agents' own log lines of ${last.day} (UTC), unedited` });
+  }
+  recs.push(keep.get('recent') || { id: 'recent', title: 'Last 48 hours (real log)', real: true });
+  for (const r of S.office.replays) recs.push(keep.get(r.id) || Object.assign({}, r));
+  S.recs = recs;
+}
+// Which real recording to open when none is named: the last 48 hours if a shift ran in them, else the last real day.
+function defaultReal() {
+  const recentShift = S.live.events.some(e => S.live.shiftIds.has(e.agent));
+  if (!recentShift && S.last) return 'last-real-day';
+  return S.live.events.length ? 'recent' : (S.last ? 'last-real-day' : (S.recs.find(r => !r.real) || {}).id);
+}
+
 function setMode(mode, o) {
-  if (mode === 'replay') return openRecording(S.recId || (S.live.events.length ? 'recent' : (S.recs.find(r => !r.real) || {}).id), o);
+  if (mode === 'replay') return openRecording(S.recId || defaultReal(), o);
   S.mode = 'live'; S.demo = false;
   useDataset(liveDataset());
   S.simT = nowMs();
@@ -152,12 +171,19 @@ function setMode(mode, o) {
 async function openRecording(id, o) {
   let rec = S.recs.find(r => r.id === id) || S.recs.find(r => !r.real);
   if (!rec) return setMode('live', {});
-  if (rec.real) {
+  if (rec.real && !rec.day) {
     const evs = S.live.events;
     if (!evs.length) { const alt = S.recs.find(r => !r.real); if (alt && !o.user) rec = alt; }
   }
   let ds;
-  if (rec.real) {
+  if (rec.day) {
+    // one real day: every log line of that UTC day, shown from just before the first shift to just after the last
+    if (!rec.events) rec.events = await S.live.loadDay(rec.day);
+    const evs = rec.events, mine = evs.filter(e => S.live.shiftIds.has(e.agent));
+    const a = mine.length ? mine[0].t : (evs.length ? evs[0].t : nowMs() - 3600e3);
+    const b = mine.length ? mine[mine.length - 1].t : (evs.length ? evs[evs.length - 1].t : nowMs());
+    ds = dataset(evs, a - 2 * 60000, b + 4 * 60000);
+  } else if (rec.real) {
     const evs = S.live.events, now = nowMs();
     const t0 = evs.length ? Math.max(evs[0].t - 60000, now - 48 * 3600e3) : now - 3600e3;
     ds = dataset(evs, t0, evs.length ? Math.min(now, evs[evs.length - 1].t + 5 * 60000) : now);
@@ -187,12 +213,11 @@ function scrub(f) {
 
 async function poll() {
   try { await S.live.refresh(); } catch { /* keep the last good data */ }
+  buildRecs();
   if (S.mode === 'live') {
     const ds = liveDataset();
     S.ds = ds; S.lastDerive = 0; S.lastLanes = 0;   // newcomers are picked up by the presence check and walk in
-  } else if (S.demo && shiftsInLast24h(S.live.events, nowMs()) > 0) {
-    setMode('live', {});   // real shifts have started: leave the demo
-  } else if (S.rec && S.rec.real) {
+  } else if (S.rec && S.rec.real && !S.rec.day) {
     S.ds.events = S.live.events; S.ds.byAgent = groupByAgent(S.live.events);
   }
   controls();
@@ -224,10 +249,17 @@ function metaFor(id, st) {
   if (st.state === 'working' && st.since) bits.push(`since ${fmtClock(st.shiftStart || st.since)}`);
   else if (st.lastShiftEnd) bits.push(`last ${kind === 'machine' ? 'run' : 'shift'} ${st.lastShiftBlocked ? 'blocked ' : ''}${fmtAgo(t - st.lastShiftEnd)}`);
   else if (st.lastEventT) bits.push(`last event ${fmtAgo(t - st.lastEventT)}`);
-  else bits.push(kind === 'machine' ? 'no runs seen yet' : kind === 'shift' ? (S.mode === 'replay' && S.rec && S.rec.reconstructed ? 'not on shift in this recording' : 'no shifts logged yet') : '');
+  else {
+    // nothing in the window that is loaded: fall back on the day indexes, which remember every day ever logged
+    const ever = S.last && S.last.perAgent.get(id);
+    if (S.mode === 'replay' && S.rec && S.rec.reconstructed) bits.push(kind === 'shift' ? 'not on shift in this recording' : '');
+    else if (S.mode === 'replay') bits.push(kind === 'machine' ? 'no runs yet at this point' : 'no shift yet at this point');
+    else if (ever) bits.push(`last shift ${fmtClock(ever, true)}`);
+    else bits.push(kind === 'machine' ? 'no runs in the last 48 h' : kind === 'shift' ? 'no shifts logged yet' : '');
+  }
   if (S.mode === 'live' && kind === 'shift') {
     const sh = shiftOf(id);
-    if (sh && sh.enabled === false) bits.push('paused');
+    if (sh && sh.enabled === false) { if (st.state === 'resting') bits.push('no schedule yet'); }
     else if (sh) { const n = nextCron(sh.cron, nowMs()); if (n) bits.push(`${S.office.schedule.placeholder ? 'planned ' : ''}next shift ${fmtClock(n)}`); }
   }
   if (kind === 'on-call') bits.push('on call');
@@ -341,10 +373,17 @@ function refreshViews(now) {
   // banner
   const n24 = shiftsInLast24h(S.live.events, nowMs());
   if (S.mode === 'live') {
-    if (S.live.error && !S.live.events.length) S.ui.setBanner('error', 'Live: the activity log could not be reached. Retrying every minute.');
-    else S.ui.setBanner('live', `Live: ${n24} shift${n24 === 1 ? '' : 's'} in the last 24 h` + (n24 === 0 ? '. The office is quiet.' : ''));
-  } else if (S.demo) S.ui.setBanner('demo', `Demo replay: no shifts logged in the last 24 h. Playing “${S.rec.title}”${S.rec.reconstructed ? ', reconstructed after the fact' : ''}.`);
-  else S.ui.setBanner('replay', `Replay: ${S.rec.title}${S.rec.reconstructed ? ' (reconstructed, times approximate)' : ''}`);
+    if (S.live.error && !S.live.events.length && !S.last) S.ui.setBanner('error', 'Live: the activity log could not be reached. Retrying every minute.');
+    else if (n24 > 0) S.ui.setBanner('live', `Live: ${n24} shift${n24 === 1 ? '' : 's'} in the last 24 h`);
+    else {
+      // the honest quiet state: say that nothing ran, why, and when the last real shift was
+      const anyEnabled = (S.office.schedule.shifts || []).some(s => s.enabled !== false);
+      let text = 'No shifts in the last 24 h' + (anyEnabled ? '' : ' — scheduled tasks are not enabled');
+      text += S.last ? `; last real shift: ${fmtDayClock(S.last.t)} (${fmtAgo(nowMs() - S.last.t)}).` : '; no shift has been logged yet.';
+      S.ui.setBanner('quiet', text, S.last ? { what: 'replay-last', label: `Replay the last real day (${S.last.day})` } : null);
+    }
+  } else if (S.rec.day) S.ui.setBanner('replay', `Replaying the real log of ${S.rec.day}: every line was written by the agents' own shifts that day.`, { what: 'live', label: 'Back to now' });
+  else S.ui.setBanner('replay', `Replay: ${S.rec.title}${S.rec.reconstructed ? ' (reconstructed, times approximate)' : ''}`, { what: 'live', label: 'Back to now' });
 
   const label = S.mode === 'live' ? fmtClock(t) + ' now' : `${fmtClock(t, ds.t1 - ds.t0 > 20 * 3600e3)}${S.playing ? '' : ' (paused)'}`;
   S.ui.setTime({ t0: ds.t0, t1: ds.t1, t, label, note: S.mode === 'live' ? 'last 24 hours' : (S.rec.note || '') });

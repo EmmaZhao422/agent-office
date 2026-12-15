@@ -80,6 +80,9 @@ export class LiveLog {
     this.bases = liveBases(office);
     this.ids = [...office.agents, ...office.machines].map(a => a.id);   // on-call agents and guests are discovered below
     this.cache = new Map();   // "agent/day" -> { key, events }
+    this.index = new Map();   // agent -> { day: { count, last_ts } } for every day that agent has ever logged
+    this.dayCache = new Map();   // "agent/day" -> events, for replaying an older day
+    this.shiftIds = new Set([...office.agents, ...(office.on_call || [])].map(a => a.id));
     this.events = [];
     this.lastOk = 0;
     this.error = null;
@@ -92,15 +95,28 @@ export class LiveLog {
   async refresh() {
     const want = this.days();
     let ids = this.ids.slice();
-    try { // discover agents that are not on the roster (guest sessions)
+    // The derived status file names everyone who has logged at least once. It is used for two things:
+    // to discover agents that are not on the roster (guest sessions), and to avoid asking the live
+    // source for the log of an agent that has never logged (that request would be a 404 in the console).
+    let logged = null;
+    try {
       const st = await fromBases(this.bases, 'activity/derived/status.json', 'json');
-      for (const id of Object.keys(st.agents || {})) if (!ids.includes(id)) ids.push(id);
+      logged = new Set();
+      for (const [id, a] of Object.entries(st.agents || {})) {
+        if (!ids.includes(id)) ids.push(id);
+        if (a && a.last_event_ts) logged.add(id);
+      }
     } catch { /* derived files are optional */ }
+    const local = this.bases.filter(b => !b.startsWith('http'));
     let okCount = 0;
     await Promise.all(ids.map(async id => {
       let idx;
-      try { idx = await fromBases(this.bases, `activity/agents/${id}/index.json`, 'json'); okCount++; }
+      // never logged, as far as the derived file knows: read only the copy published with the site,
+      // where build_site.py writes an empty index for everyone on the roster
+      const bases = (logged && !logged.has(id) && !this.index.has(id) && local.length) ? local : this.bases;
+      try { idx = await fromBases(bases, `activity/agents/${id}/index.json`, 'json'); okCount++; }
       catch { return; }
+      if (idx && idx.days && Object.keys(idx.days).length) this.index.set(id, idx.days);
       await Promise.all(want.map(async day => {
         const meta = idx.days && idx.days[day];
         const ck = `${id}/${day}`;
@@ -121,6 +137,36 @@ export class LiveLog {
     all.sort((a, b) => a.t - b.t);
     this.events = all;
     return all;
+  }
+
+  // When did each shift agent (not the machines) last log anything, according to the day indexes?
+  // Returns { t, day, perAgent: Map(id -> ms) } or null when no shift agent has ever logged.
+  lastShift() {
+    let best = null; const perAgent = new Map();
+    for (const [id, days] of this.index) {
+      if (!this.shiftIds.has(id)) continue;
+      for (const [day, meta] of Object.entries(days)) {
+        const t = Date.parse(meta && meta.last_ts); if (isNaN(t)) continue;
+        if (!perAgent.has(id) || t > perAgent.get(id)) perAgent.set(id, t);
+        if (!best || t > best.t) best = { t, day };
+      }
+    }
+    return best ? Object.assign(best, { perAgent }) : null;
+  }
+
+  // Every agent's and machine's real log lines for one UTC day (for "replay the last real day").
+  async loadDay(day) {
+    const all = [];
+    await Promise.all([...this.index].map(async ([id, days]) => {
+      if (!days[day]) return;
+      const ck = `${id}/${day}`;
+      if (!this.dayCache.has(ck)) {
+        try { this.dayCache.set(ck, parseJSONL(await fromBases(this.bases, `activity/agents/${id}/${day}.jsonl`, 'text'))); }
+        catch { return; }
+      }
+      all.push(...this.dayCache.get(ck));
+    }));
+    return all.sort((a, b) => a.t - b.t);
   }
 }
 
@@ -238,6 +284,12 @@ export function fmtClock(ms, withDay) {
   const hm = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
   if (!withDay) return hm;
   return d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ', ' + hm;
+}
+// "Sat 12 Dec, 12:22" in the viewer's own time zone
+export function fmtDayClock(ms) {
+  const d = new Date(ms);
+  return d.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }) + ', ' +
+    d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
 }
 export function fmtAgo(ms) {
   const m = Math.max(0, Math.round(ms / 60000));

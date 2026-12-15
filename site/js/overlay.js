@@ -19,6 +19,7 @@ export class Overlay {
     el.querySelector('.nm').textContent = def.short || def.name || id;
     el.querySelector('.chip').addEventListener('click', e => { e.stopPropagation(); this.onPick(id); });
     el.querySelector('.chip').setAttribute('aria-label', `Open ${def.name || id}`);
+    el.querySelector('.chip').tabIndex = -1;   // the team list is the keyboard and screen-reader path to the same card
     this.root.appendChild(el);
     const t = { el, bubble: el.querySelector('.bubble'), mark: el.querySelector('.mark'), task: el.querySelector('.task'), sig: '' };
     this.tags.set(id, t);
@@ -62,10 +63,21 @@ export class Overlay {
       let half = t.w / 2, hh = t.hh, compact = false;
       let x = Math.min(w - half - 6, Math.max(half + 6, it.x)), y = it.y;
       if (canCompact && hitAt(x, y, half, hh)) { compact = true; half = t.chipW / 2; hh = 22; x = Math.min(w - half - 6, Math.max(half + 6, it.x)); }
-      for (let tries = 0; tries < 5; tries++) {
-        const hit = hitAt(x, y, half, hh);
-        if (!hit) break;
-        y = hit.y - hit.h - 2;
+      if (hitAt(x, y, half, hh)) {
+        // still colliding: take the nearest free place, trying a step sideways before a taller pile,
+        // so five people at neighbouring desks do not end up with their names far above their heads
+        const x0 = x, y0 = y; let best = null;
+        const fixed = t.el.dataset.kind === 'machine' || !t.bubble.hidden;   // machines stand in a row: their tags only stack upwards
+        for (const dy of [0, -(hh + 2), -2 * (hh + 2), -3 * (hh + 2), -4 * (hh + 2)]) {
+          for (const dx of (fixed ? [0] : [0, -half * 0.9, half * 0.9, -half * 1.7, half * 1.7])) {
+            const cx = Math.min(w - half - 6, Math.max(half + 6, x0 + dx)), cy = y0 + dy;
+            if (hitAt(cx, cy, half, hh)) continue;
+            const cost = Math.abs(cx - x0) * 0.75 + Math.abs(dy) * 1.0;
+            if (!best || cost < best.cost) best = { x: cx, y: cy, cost };
+          }
+        }
+        if (best) { x = best.x; y = best.y; }
+        else for (let tries = 0; tries < 5; tries++) { const hit = hitAt(x, y, half, hh); if (!hit) break; y = hit.y - hit.h - 2; }
       }
       if (t.compact !== compact) { t.compact = compact; t.el.classList.toggle('compact', compact); }
       t.hh2 = hh;
