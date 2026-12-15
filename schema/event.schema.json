@@ -52,13 +52,13 @@
       "description": "The verb that produced the event. start/step -> working, say -> chatting, done -> done, blocked -> blocked."
     },
     "source": {
-      "enum": ["shift", "hook", "github", "manual", "reconstructed"],
-      "description": "Who wrote the line: a scheduled shift, a Claude Code hook, the GitHub sync, a person by hand, or a reconstruction after the fact."
+      "enum": ["shift", "hook", "github", "manual", "reconstructed", "pasted"],
+      "description": "Who wrote the line: a shift that logged for itself with office_log.py, a Claude Code hook, the GitHub sync, a person by hand, a reconstruction after the fact, or (pasted) a shift run by an AI that could not push, whose own event lines were later appended by tools/ingest_pasted_log.py."
     },
     "id": {
       "type": "string",
       "maxLength": 120,
-      "description": "Optional stable id used to avoid logging the same outside event twice (GitHub sync)."
+      "description": "Optional stable id used to avoid logging the same outside event twice (GitHub sync, pasted-log ingest)."
     }
   }
 }

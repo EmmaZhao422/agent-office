@@ -1,0 +1,60 @@
+# Ingest pasted shift logs
+#
+# For shifts run by an assistant that cannot push (for example ChatGPT). The repository owner adds
+# the JSONL block that shift printed as a new file under activity/inbox/ (GitHub web UI: Add file ->
+# Create new file). This workflow validates it with tools/ingest_pasted_log.py and
+#   - accepted: appends the lines to activity/agents/<agent>/ with source "pasted", deletes the inbox file;
+#   - refused:  moves the file to activity/inbox/rejected/ with a .reason.txt, and the run fails so
+#               that GitHub notifies the owner.
+#
+# Safety:
+#   - It runs only when the push itself was made by the repository owner (github.actor and the push
+#     event's pusher, both set by GitHub from the authenticated account; a commit's author name and
+#     e-mail are NOT trusted, anyone can type those).
+#   - It reads only the files added or changed by this push. A file left in the inbox by anyone
+#     else's earlier push is never picked up later.
+#   - Nothing from the event payload or from a file name is interpolated into a shell command: the
+#     two commit ids are passed as environment variables and checked as hex in Python; file names
+#     must match a strict pattern or the file is ignored.
+#   - The tool accepts a file whole or not at all, only for agents in office/roster.json (never the
+#     machines), and rewrites `source` to "pasted". See docs/protocol.md section 5a.
+#   - Only the built-in GITHUB_TOKEN is used. Its push does not start other workflows.
+
+name: Ingest pasted shift logs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "activity/inbox/*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ingest-inbox
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    if: github.actor == github.repository_owner && github.event.pusher.name == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out main with history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate and ingest the files of this push
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          git config user.name "agent-office-ingest"
+          git config user.email "agent-office-ingest@users.noreply.github.com"
+          python3 tools/ingest_pasted_log.py --inbox --changed-from "$BEFORE" --changed-to "$AFTER" --summary "$GITHUB_STEP_SUMMARY"
+
+      - name: Check the whole log still validates
+        if: always()
+        run: python3 tools/office_log.py validate

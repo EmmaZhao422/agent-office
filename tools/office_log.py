@@ -67,7 +67,7 @@ SCHEMA_EVENT = ROOT / "schema" / "event.schema.json"
 STATES = ("working", "resting", "chatting", "blocked", "done")
 VERB_STATE = {"start": "working", "step": "working", "say": "chatting", "done": "done", "blocked": "blocked",
               "note": "resting"}   # note: something worth showing in the feed that does not change what the agent is doing
-SOURCES = ("shift", "hook", "github", "manual", "reconstructed")
+SOURCES = ("shift", "hook", "github", "manual", "reconstructed", "pasted")
 AGENT_RE = re.compile(r"^[a-z][a-z0-9-]{1,31}$")
 DETAIL_MAX = 200
 TASK_MAX = 120

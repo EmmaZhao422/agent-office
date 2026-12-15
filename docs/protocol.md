@@ -10,6 +10,8 @@ activity/
     <agent>/                      one folder per agent or machine; only that agent writes here
       2026-12-12.jsonl            append-only events, one JSON object per line, one file per UTC day
       index.json                  {"agent": "...", "days": {"2026-12-12": {"count": 9, "last_ts": "..."}}}
+  inbox/                          drop box for shift logs pasted by an AI that could not push (section 5a)
+    rejected/                     pasted files that were refused, each with a .reason.txt
   derived/                        written only by the sync workflow; never edited by hand
     status.json                   current state per agent (schema/status.schema.json)
     feed.json                     the last 48 hours merged, newest last
@@ -34,7 +36,7 @@ Schema: `schema/event.schema.json`.
 | `artifact_url` | no | public `https://` link to the result |
 | `run_id` | no | groups the events of one shift |
 | `event` | no | the verb: `start`, `step`, `say`, `done`, `blocked`, `note` |
-| `source` | no | `shift`, `hook`, `github`, `manual`, or `reconstructed` |
+| `source` | no | `shift`, `hook`, `github`, `manual`, `reconstructed`, or `pasted` |
 | `id` | no | stable id for outside events, so they are never logged twice |
 
 ```json
@@ -56,7 +58,7 @@ Schema: `schema/event.schema.json`.
 ### Rules for writers
 
 1. **Append only.** Never edit, reorder, or delete a line. A correction is a new event.
-2. **Own folder only.** An agent writes `activity/agents/<its id>/` and nothing else under `activity/`.
+2. **Own folder only.** An agent writes `activity/agents/<its id>/` and nothing else under `activity/`. The one exception is section 5a: `tools/ingest_pasted_log.py` appends an agent's own printed lines to that agent's folder on its behalf, marked `pasted`.
 3. **Public content only.** No names of people, contact details, application answers, Notion page contents, or private links. `office_log.py` trims `detail` to 200 characters, redacts e-mail addresses and phone-like numbers, and drops Notion / Google Docs / LinkedIn links, but it cannot judge meaning.
 4. **Time order.** Events in a file are in ascending `ts` order.
 5. **One ending.** A shift ends with exactly one `done` or `blocked`.
@@ -93,11 +95,28 @@ What each state looks like: working = at the desk, typing, monitor lit; resting 
 
 | Source | Writes | With |
 |---|---|---|
-| `shift` | scheduled agent sessions | `tools/office_log.py` |
+| `shift` | agent sessions that log for themselves (scheduled or started by hand) | `tools/office_log.py` |
 | `github` | the sync workflow, for machines | `tools/github_activity.py` (workflow runs → start / done / blocked; commits → note) |
 | `hook` | interactive Claude Code sessions | `hooks/office_hook.py` (SubagentStart / SubagentStop / Agent tool) |
 | `manual` | a person | `office_log.py … --source manual` |
 | `reconstructed` | recordings written after the fact | files under `site/replays/` only, never under `activity/` |
+| `pasted` | a shift run by an AI that could not push (ChatGPT, a chat window without a shell) | `tools/ingest_pasted_log.py`, from the JSONL block that shift printed |
+
+## 5a. Pasted shift logs
+
+The agents are provider-neutral: a shift can be run by any assistant that can follow `agents/<id>.md`. An assistant that cannot run `office_log.py` ends its shift by printing its events as a fenced JSONL block in the format of section 2 (`event`, `state`, `task`, `run_id` on every line; `"source":"pasted"`). The lines reach the log in one of three ways:
+
+1. **A session with a shell and push access** saves the block to a file and runs `python3 tools/ingest_pasted_log.py <file>`. This is also how lines parked in Notion (the section 「待入库的值班记录」 of the Agent Office page) are committed later.
+2. **GitHub web UI.** The repository owner adds the block as a new file under `activity/inbox/` ("Add file" → "Create new file"). The workflow `.github/workflows/ingest-inbox.yml` runs the same tool on the files of that push, appends accepted lines to `activity/agents/<agent>/`, deletes the inbox file, and moves a refused file to `activity/inbox/rejected/` with the reasons. It acts only when the push was made by the repository owner.
+3. **Not at all.** The block stays in the chat; the work is still done, the office just does not show it.
+
+What the tool guarantees (tested in `tests/test_ingest_pasted_log.py`): a file is accepted whole or refused whole; `agent` and `talking_to` must be agents in `office/roster.json` (never machines); the verb fixes the state; times are UTC, not in the future, at most 30 days old, ascending, and never earlier than the last line already in that day file; `source` is rewritten to `pasted` whatever the block said; the privacy guard (`_clean`, `_clean_url`) is applied as for a live shift; ingesting the same block twice adds nothing.
+
+What it cannot guarantee: that the times are right. A pasted `ts` is the time the writing assistant reported. An assistant with no clock writes `"ts":"UNKNOWN"` on every line; those lines are stamped with the time of ingest and their `id` starts with `pasted-ingest-time:` so the difference stays visible. Other pasted lines have an `id` starting with `pasted:`.
+
+Pasted shifts move the characters exactly like other events when their times are recent. They are not counted in the banner's "N shifts in the last 24 h", which counts `start` events with source `shift` only.
+
+A file committed to `activity/inbox/` is public the moment it is committed, accepted or not. Read the block before pasting it.
 
 ## 6. schedule.json
 
@@ -105,4 +124,4 @@ What each state looks like: working = at the desk, typing, monitor lit; resting 
 { "shifts": [ { "agent": "scout", "cron": "7 0,3,6,9,12,15,18,21 * * *", "description": "…", "enabled": true } ] }
 ```
 
-Five-field cron in UTC. It informs the site; it does not start anything. The shifts are started by Claude scheduled tasks (see `playbooks/RUNBOOK.md`), and the two are kept in step by hand.
+Five-field cron in UTC. It informs the site; it does not start anything. Shifts are started by scheduled tasks in whichever assistant Emma uses (Claude or ChatGPT; see `playbooks/RUNBOOK.md`), or by hand, and the file is kept in step by hand. As of 2026-12-14 no scheduled task exists anywhere and every shift is `enabled: false`.
