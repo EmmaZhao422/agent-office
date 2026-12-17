@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-17T08:56:33Z",
+ "generated_at": "2026-12-17T15:46:43Z",
  "note": "Derived from activity/agents/*/*.jsonl. Do not edit by hand.",
  "shifts_last_24h": 0,
  "agents": {
@@ -22,8 +22,8 @@
    "talking_to": null,
    "artifact_url": null,
    "since": null,
-   "last_event_ts": "2026-12-16T16:15:40Z",
-   "last_shift_end": "2026-12-16T16:15:40Z",
+   "last_event_ts": "2026-12-17T12:11:40Z",
+   "last_shift_end": "2026-12-17T12:11:40Z",
    "last_shift_blocked": false,
    "run_id": null
   },
@@ -94,8 +94,8 @@
    "talking_to": null,
    "artifact_url": null,
    "since": null,
-   "last_event_ts": "2026-12-17T00:13:01Z",
-   "last_shift_end": "2026-12-17T00:13:01Z",
+   "last_event_ts": "2026-12-17T13:23:21Z",
+   "last_shift_end": "2026-12-17T13:23:21Z",
    "last_shift_blocked": false,
    "run_id": null
   },
