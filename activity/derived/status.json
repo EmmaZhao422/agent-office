@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-18T20:08:35Z",
+ "generated_at": "2026-12-18T23:42:18Z",
  "note": "Derived from activity/agents/*/*.jsonl. Do not edit by hand.",
  "shifts_last_24h": 0,
  "agents": {
@@ -94,9 +94,9 @@
    "talking_to": null,
    "artifact_url": null,
    "since": null,
-   "last_event_ts": "2026-12-18T12:59:33Z",
-   "last_shift_end": "2026-12-18T12:59:33Z",
-   "last_shift_blocked": false,
+   "last_event_ts": "2026-12-18T22:11:01Z",
+   "last_shift_end": "2026-12-18T22:11:01Z",
+   "last_shift_blocked": true,
    "run_id": null
   },
   "scout": {
