@@ -1,0 +1,139 @@
+{
+ "generated_at": "2026-12-26T15:39:33Z",
+ "note": "Derived. Do not edit by hand.",
+ "shifts_last_24h": 0,
+ "agents": {
+  "atlas": {
+   "state": "resting",
+   "task": null,
+   "detail": null,
+   "talking_to": null,
+   "artifact_url": null,
+   "since": null,
+   "last_event_ts": null,
+   "last_shift_end": null,
+   "last_shift_blocked": false,
+   "run_id": null
+  },
+  "atlas-crawl": {
+   "state": "resting",
+   "task": null,
+   "detail": null,
+   "talking_to": null,
+   "artifact_url": null,
+   "since": null,
+   "last_event_ts": "2026-12-26T12:21:18Z",
+   "last_shift_end": "2026-12-26T12:21:18Z",
+   "last_shift_blocked": false,
+   "run_id": null
+  },
+  "checker": {
+   "state": "resting",
+   "task": null,
+   "detail": null,
+   "talking_to": null,
+   "artifact_url": null,
+   "since": null,
+   "last_event_ts": null,
+   "last_shift_end": null,
+   "last_shift_blocked": false,
+   "run_id": null
+  },
+  "chief": {
+   "state": "resting",
+   "task": null,
+   "detail": null,
+   "talking_to": null,
+   "artifact_url": null,
+   "since": null,
+   "last_event_ts": null,
+   "last_shift_end": null,
+   "last_shift_blocked": false,
+   "run_id": null
+  },
+  "librarian": {
+   "state": "resting",
+   "task": null,
+   "detail": null,
+   "talking_to": null,
+   "artifact_url": null,
+   "since": null,
+   "last_event_ts": null,
+   "last_shift_end": null,
+   "last_shift_blocked": false,
+   "run_id": null
+  },
+  "outbound-daily": {
+   "state": "resting",
+   "task": null,
+   "detail": null,
+   "talking_to": null,
+   "artifact_url": null,
+   "since": null,
+   "last_event_ts": "2026-12-25T17:51:05Z",
+   "last_shift_end": "2026-12-25T17:51:05Z",
+   "last_shift_blocked": false,
+   "run_id": null
+  },
+  "radar": {
+   "state": "resting",
+   "task": null,
+   "detail": null,
+   "talking_to": null,
+   "artifact_url": null,
+   "since": null,
+   "last_event_ts": null,
+   "last_shift_end": null,
+   "last_shift_blocked": false,
+   "run_id": null
+  },
+  "radar-ingest": {
+   "state": "resting",
+   "task": null,
+   "detail": null,
+   "talking_to": null,
+   "artifact_url": null,
+   "since": null,
+   "last_event_ts": "2026-12-26T13:22:09Z",
+   "last_shift_end": "2026-12-26T13:22:09Z",
+   "last_shift_blocked": false,
+   "run_id": null
+  },
+  "scout": {
+   "state": "resting",
+   "task": null,
+   "detail": null,
+   "talking_to": null,
+   "artifact_url": null,
+   "since": null,
+   "last_event_ts": null,
+   "last_shift_end": null,
+   "last_shift_blocked": false,
+   "run_id": null
+  },
+  "scribe": {
+   "state": "resting",
+   "task": null,
+   "detail": null,
+   "talking_to": null,
+   "artifact_url": null,
+   "since": null,
+   "last_event_ts": null,
+   "last_shift_end": null,
+   "last_shift_blocked": false,
+   "run_id": null
+  },
+  "trialwatch-daily": {
+   "state": "resting",
+   "task": null,
+   "detail": null,
+   "talking_to": null,
+   "artifact_url": null,
+   "since": null,
+   "last_event_ts": null,
+   "last_shift_end": null,
+   "last_shift_blocked": false,
+   "run_id": null
+  }
+ }
+}
