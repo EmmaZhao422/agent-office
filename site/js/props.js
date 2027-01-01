@@ -69,6 +69,13 @@ const SCREENS = {
       for (let i = 0; i < n; i++) { g.fillStyle = [col, '#d9a21b', '#1f8a54', DIM][(c + i) % 4]; g.fillRect(16 + c * 64, 28 + i * 22, 48, 16); }
     });
   },
+  bridge(g, col) {           // two shores joined by a bridge
+    g.fillStyle = INK; g.fillRect(12, 74, 44, 38); g.fillRect(156, 74, 44, 38);
+    g.strokeStyle = col; g.lineWidth = 6; g.beginPath(); g.moveTo(40, 74); g.quadraticCurveTo(106, 8, 172, 74); g.stroke();
+    g.lineWidth = 3; for (let x = 60; x <= 152; x += 23) { const u = (x - 40) / 132, y = 74 - 132 * u * (1 - u); g.beginPath(); g.moveTo(x, y); g.lineTo(x, 74); g.stroke(); }
+    g.fillStyle = col; line(g, 40, 72, 132, 6);
+    g.fillStyle = DIM; for (let i = 0; i < 3; i++) line(g, 64 + i * 10, 88 + i * 10, 84 - i * 20, 4);
+  },
   guest(g, col) {            // plain lines of code
     for (let i = 0; i < 7; i++) { g.fillStyle = i % 3 === 0 ? col : INK; line(g, 16 + (i % 3) * 14, 16 + i * 14, 70 + (i * 41) % 90, 5); }
   },
@@ -82,6 +89,7 @@ const STICKERS = {
   librarian(g) { g.lineWidth = 8; g.lineJoin = 'round'; g.beginPath(); g.moveTo(64, 40); g.lineTo(28, 32); g.lineTo(28, 88); g.lineTo(64, 96); g.lineTo(100, 88); g.lineTo(100, 32); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(64, 40); g.lineTo(64, 96); g.stroke(); },
   scribe(g) { g.lineWidth = 12; g.lineCap = 'round'; g.beginPath(); g.moveTo(92, 34); g.lineTo(44, 82); g.stroke(); g.beginPath(); g.moveTo(40, 86); g.lineTo(30, 98); g.lineTo(42, 92); g.closePath(); g.fill(); g.stroke(); },
   chief(g) { g.lineWidth = 8; g.lineJoin = 'round'; g.strokeRect(34, 34, 60, 68); g.fillRect(50, 26, 28, 14); g.lineWidth = 6; for (const y of [58, 74, 88]) { g.beginPath(); g.moveTo(46, y); g.lineTo(82, y); g.stroke(); } },
+  bridge(g) { g.lineWidth = 9; g.lineCap = 'round'; g.beginPath(); g.moveTo(26, 82); g.quadraticCurveTo(64, 18, 102, 82); g.stroke(); g.beginPath(); g.moveTo(22, 82); g.lineTo(106, 82); g.stroke(); g.lineWidth = 6; for (const x of [46, 64, 82]) { g.beginPath(); g.moveTo(x, 82); g.lineTo(x, x === 64 ? 54 : 62); g.stroke(); } },
 };
 
 // A lit screen for this agent (falls back to lines of code for guests and on-call agents).

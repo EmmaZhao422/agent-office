@@ -1,6 +1,6 @@
 # Running the agents in ChatGPT
 
-The seven agents are provider-neutral (`agents/*.md` name capabilities, not tools). This folder holds one paste-ready shift instruction per agent for ChatGPT, and this page says how to run them and how the log gets back into the repository.
+The eight agents are provider-neutral (`agents/*.md` name capabilities, not tools). This folder holds one paste-ready shift instruction per agent for ChatGPT, and this page says how to run them and how the log gets back into the repository.
 
 **最短路径（第一次，手动跑一班）**
 

@@ -11,7 +11,7 @@ import { screenTexture, stickerTexture, Cat } from './props.js';
 const REST_PREF = {
   scout: ['window-1', 'coffee-1', 'sofa-1'], radar: ['sofa-2', 'bean-1', 'coffee-2'], atlas: ['bean-2', 'sofa-3', 'window-2'],
   checker: ['arm-1', 'books', 'sofa-1'], librarian: ['books', 'arm-2', 'sofa-3'], scribe: ['sofa-3', 'window-2', 'arm-1'],
-  chief: ['coffee-1', 'arm-2', 'plant'], coach: ['mat', 'coffee-2'], tailor: ['arm-2', 'sofa-1'], courier: ['coffee-2', 'plant'],
+  chief: ['coffee-1', 'arm-2', 'plant'], coach: ['mat', 'coffee-2'], tailor: ['arm-2', 'sofa-1'], courier: ['coffee-2', 'plant'], bridge: ['window-2', 'books', 'coffee-1'],
 };
 const DOOR = [9.2, 6.0];
 

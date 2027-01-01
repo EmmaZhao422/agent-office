@@ -2,6 +2,8 @@
 
 Written 2026-12-14 by Claude (AI), at Emma Zhao's direction, when she decided the seven agents should be usable from ChatGPT as well as Claude. It is for whichever assistant, or person, opens this repository next.
 
+**Added 2027-01-01 (Claude):** there is now an eighth shift agent, `bridge` (cross-border fit researcher). It reads Emma's profile, a company list and the Applications database, and writes one row per company and one row per new fitting posting, where its block on the private-context page says. Where this document says seven, it describes the office as it was on 2026-12-14.
+
 ## What Agent Office is
 
 Two things in one public repository:

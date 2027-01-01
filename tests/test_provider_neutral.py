@@ -14,7 +14,7 @@ import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-AGENTS = ("scout", "radar", "atlas", "checker", "librarian", "scribe", "chief")
+AGENTS = ("scout", "radar", "atlas", "checker", "librarian", "scribe", "chief", "bridge")
 SLOT = "<<PRIVATE CONTEXT — paste from Notion>>"
 # names of one product's tools; they belong in a product's prompt or in frontmatter, not in a procedure
 VENDOR_TOOLS = re.compile(r"mcp__|ToolSearch|WebFetch|WebSearch|add_repo|insert_content|remote-browser|notion-(fetch|search|update)")
@@ -83,7 +83,7 @@ class ChatGPTPromptTests(unittest.TestCase):
         self.assertIsNotNone(m, f"{a}: one ````text block")
         return m.group(1)
 
-    def test_all_seven_are_self_contained(self):
+    def test_all_are_self_contained(self):
         for a in AGENTS:
             p = self.prompt(a)
             self.assertEqual(p.count(SLOT), 1, f"{a}: exactly one private-context slot")

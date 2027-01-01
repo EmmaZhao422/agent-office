@@ -92,6 +92,19 @@
    "accessory": "tie",
    "kind": "shift",
    "file": "agents/chief.md"
+  },
+  {
+   "id": "bridge",
+   "name": "Bridge",
+   "title": "Cross-border fit researcher",
+   "helps": "Studies 6 companies per shift that work between the US and China: what they do, where their teams are, whether they need someone bilingual who can work in the US, and how to get in. Scores each one with sources.",
+   "color": "#7f8f2a",
+   "skin": "#f1c9a5",
+   "hair": "#1f1a1a",
+   "hairStyle": "bob",
+   "accessory": "scarf",
+   "kind": "shift",
+   "file": "agents/bridge.md"
   }
  ],
  "on_call": [

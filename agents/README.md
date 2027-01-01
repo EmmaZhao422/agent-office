@@ -4,7 +4,7 @@ Each file in this folder is the single source of truth for one agent. It is **pr
 
 What an agent file does not contain: where in Emma's Notion anything is read or written. That lives in one place, the private context that the shift prompt carries (see `docs/HANDOVER_TO_ANOTHER_AI.md`). Agent files say what an output must hold and "write where your private context says".
 
-## Shift agents (one bounded unit of work per shift; not scheduled anywhere as of 2026-12-14)
+## Shift agents (one bounded unit of work per shift; not scheduled anywhere as of 2027-01-01)
 
 | File | Role | One shift is |
 |---|---|---|
@@ -15,6 +15,7 @@ What an agent file does not contain: where in Emma's Notion anything is read or 
 | `librarian.md` | Notion keeper | one "start here" digest in Emma's private workspace |
 | `scribe.md` | Application-answer drafter | one role: up to 3 answers or one talking-points sheet |
 | `chief.md` | Office manager | one daily report, up to 5 filed problems, one queue pass |
+| `bridge.md` | Cross-border fit researcher (added 2027-01-01) | 6 companies that work between the US and China, scored with sources |
 
 `_shared_rules.md` binds all of them: never fabricate; ✓/⚠ marks; append-only; times in ET; no logging in, submitting, sending, or spending; stop at security checks; the public log holds counts only; and for every capability a session may lack, what to do instead (rule 13).
 

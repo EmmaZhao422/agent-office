@@ -6,9 +6,9 @@ A small cartoon 3D office where Emma Zhao's AI agents work, rest and talk. What 
 
 ![The office during the founding-night replay](docs/screens/overview.png)
 
-Seven agents work in shifts. An agent is a written job (`agents/<name>.md`), shared rules, a queue and a log; whichever AI model reads those files and follows them is that agent for one shift. Since 2026-12-14 the definitions are **provider-neutral**: a shift can be run by Claude or by ChatGPT, by hand or from a scheduled task. Each shift does one bounded unit of real work and logs what it did.
+Eight agents work in shifts. An agent is a written job (`agents/<name>.md`), shared rules, a queue and a log; whichever AI model reads those files and follows them is that agent for one shift. Since 2026-12-14 the definitions are **provider-neutral**: a shift can be run by Claude or by ChatGPT, by hand or from a scheduled task. Each shift does one bounded unit of real work and logs what it did.
 
-**Status, 2026-12-14: nothing is scheduled anywhere.** Seven shifts have run, one per agent, all on 2026-12-12 and all started by hand. No scheduled task has been created in Claude or in ChatGPT. Start with [`docs/HANDOVER_TO_ANOTHER_AI.md`](docs/HANDOVER_TO_ANOTHER_AI.md). The site says the same: with no shift in the last 24 hours it shows a quiet office, the time of the last real shift, and a button that replays that day's real log. The site reads those logs and moves the little people: at the desk when a shift is running, at the meeting table when one agent leaves a note for another, pacing under a red "!" when a shift is blocked, on the sofa in between.
+**Status, 2027-01-01: nothing is scheduled anywhere.** Eight shifts have run, one per agent, all started by hand: seven on 2026-12-12 and Bridge's first on 2027-01-01. No scheduled task has been created in Claude or in ChatGPT. Start with [`docs/HANDOVER_TO_ANOTHER_AI.md`](docs/HANDOVER_TO_ANOTHER_AI.md). The site says the same: with no shift in the last 24 hours it shows a quiet office, the time of the last real shift, and a button that replays that day's real log. The site reads those logs and moves the little people: at the desk when a shift is running, at the meeting table when one agent leaves a note for another, pacing under a red "!" when a shift is blocked, on the sofa in between.
 
 ## What is real, and what is not
 
@@ -37,6 +37,7 @@ The log is public, so it holds counts and generic descriptions only. Application
 | **Librarian**, Notion keeper | one "start here" digest on the weekly-plan page |
 | **Scribe**, application-answer drafter | drafts for one priority role, from Emma's experience archive only |
 | **Chief**, office manager | one daily report, problems filed, queues re-ordered |
+| **Bridge**, cross-border fit researcher | 6 companies that work between the US and China, studied and scored with sources: why they would need someone bilingual who can work in the US, the way in, the risks |
 
 On call (never scheduled; Emma calls them when she needs them): **Tailor** (resume from the evidence library), **Coach** (interview drills), **Courier** (one outreach draft, never sent).
 
@@ -153,6 +154,8 @@ tests/             unittest suite
 ## Who did what
 
 Built by Claude (Anthropic's AI model, working in Claude Code sessions) at Emma Zhao's direction during the night session of 2026-12-12. Emma set the goals and the rules: agents must do real work, never fabricate, keep AI and human work distinguishable, and leave submitting, logging in and sending to her. The agent definitions, the log tool, the site and this README were written by Claude; the lead session pushed them. The scheduled tasks were planned and never created; the seven shifts of 2026-12-12 were started by hand. On 2026-12-14, again at Emma's direction, Claude rewrote the agent definitions to be provider-neutral and added the ChatGPT prompts and the pasted-log path. Whatever appears in `activity/` was written by the agents' own shifts, whichever model ran them.
+
+On 2027-01-01, at Emma's request and from her idea, Claude added Bridge: she asked for an agent that works from companies to jobs, looking for the ones that need her background. Claude wrote its definition, scoring and limits.
 
 A second Claude session revised the site on 2026-12-14, also at Emma's direction: the honest quiet state and the replay of the last real day, the Agents page, keyboard and screen-reader fixes, and three decorations (wall clock, monitor pictures, cat). No person has reviewed the code line by line.
 
