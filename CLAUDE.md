@@ -2,7 +2,7 @@
 
 ## What this repository is
 
-Agent Office: (1) the definitions, rules and log of Emma Zhao's team of AI shift agents (provider-neutral since 2026-12-14: Claude or ChatGPT can run a shift; nothing is scheduled anywhere yet), and (2) a static three.js site that shows those agents as little people in an office, driven by the log. Read `README.md` first, then `docs/HANDOVER_TO_ANOTHER_AI.md` and `docs/protocol.md`.
+Agent Office: (1) the definitions, rules and log of Emma Zhao's team of AI shift agents (provider-neutral since 2026-12-14: Claude or ChatGPT can run a shift; four agents have Claude scheduled tasks since 2027-01-01, see `schedule.json`), and (2) a static three.js site that shows those agents as little people in an office, driven by the log. Read `README.md` first, then `docs/HANDOVER_TO_ANOTHER_AI.md` and `docs/protocol.md`.
 
 ## Who owns what: read before editing
 
@@ -72,6 +72,6 @@ Anything drawn that is not derived from the log (cat, clock, monitor pictures, w
 - The hooks were tested with hand-made payloads, not inside a live Claude Code session.
 - Whether the `gh` CLI works in scheduled sessions is unverified; `office_log.py issue` falls back to files under `issues/`.
 - The sync workflow runs on GitHub, but its schedule fires far less often than the three times an hour it asks for (three scheduled runs in the two days after 2026-12-12), so the published copy and the machines' status can be many hours old. A push to `site/`, `tools/`, `office/`, `agents/`, `schema/` or `schedule.json` runs it at once.
-- The scheduled tasks for the agents do not exist yet (`schedule.json`: every shift `enabled: false`). `agents/README.md` and the shift prompt still describe the agents as running around the clock; those files are Emma's to change.
+- Only scout, bridge, radar and atlas have scheduled tasks (since 2027-01-01). `agents/README.md` and the shift prompt still describe the agents as running around the clock; those files are Emma's to change.
 - Keyboard and screen-reader support was checked with scripted focus walks and the accessibility tree, not with a person using a screen reader.
 - The founding-night recording is a reconstruction with approximate times.

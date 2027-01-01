@@ -1,13 +1,13 @@
 {
   "timezone_note": "All cron expressions are UTC. The site converts them to the viewer's local time.",
   "set_on": "2026-12-12",
-  "note": "Planned schedule, not running anywhere. The agents are provider-neutral since 2026-12-14: a shift can be run by Claude (prompts/shift_prompt.md) or by ChatGPT (prompts/chatgpt/). No scheduled task has been created in either product, so every shift is enabled=false; the seven shifts logged on 2026-12-12 and bridge's first shift on 2027-01-01 were started by hand. To enable an agent: create its scheduled task in Claude (playbooks/RUNBOOK.md) or in ChatGPT (prompts/chatgpt/README.md), then set that agent's cron (UTC) and enabled=true here. The crons below are the original 30-a-day plan; docs/HANDOVER_TO_ANOTHER_AI.md recommends a much smaller cadence.",
+  "note": "Since 2027-01-01 four agents run as Claude scheduled tasks, at Emma's request: scout (every second day), bridge (Tue, Fri), radar (Mon), atlas (Thu). Their crons below are the real task times in UTC. checker, scribe, librarian and chief have no task (enabled=false); their crons are the original plan of 2026-12-12 and they run only when started by hand. The agents stay provider-neutral: a shift can also be run with prompts/chatgpt/. To enable or pause an agent: change its scheduled task (playbooks/RUNBOOK.md), then its cron and enabled flag here.",
   "shifts": [
     {
       "agent": "scout",
-      "cron": "7 0,3,6,9,12,15,18,21 * * *",
-      "description": "Verify up to 12 rows of the Applications database against official career pages.",
-      "enabled": false
+      "cron": "12 9 */2 * *",
+      "description": "Verify up to 12 rows of the Applications database against official career pages, high priority first.",
+      "enabled": true
     },
     {
       "agent": "checker",
@@ -17,15 +17,15 @@
     },
     {
       "agent": "radar",
-      "cron": "31 2,8,14,20 * * *",
-      "description": "Review new market events after the ingest job and write the brief.",
-      "enabled": false
+      "cron": "46 7 * * 1",
+      "description": "Review the week's new market events and write one brief.",
+      "enabled": true
     },
     {
       "agent": "atlas",
-      "cron": "43 5,11,17,23 * * *",
-      "description": "Check crawl health, look into up to 3 failing routes, summarise new postings.",
-      "enabled": false
+      "cron": "53 7 * * 4",
+      "description": "Check the week's crawl health, look into up to 3 failing routes, summarise new postings.",
+      "enabled": true
     },
     {
       "agent": "scribe",
@@ -47,9 +47,9 @@
     },
     {
       "agent": "bridge",
-      "cron": "37 23 * * 1,3,5",
+      "cron": "37 8 * * 2,5",
       "description": "Study 6 companies that work between the US and China and record why, how and whether to approach them.",
-      "enabled": false
+      "enabled": true
     }
   ]
 }

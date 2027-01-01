@@ -1,6 +1,6 @@
 # Runbook: keeping the office staffed
 
-**Status, 2026-12-14: the office is not staffed.** No scheduled task exists in any product. Seven shifts ran on 2026-12-12, one per agent, all started by hand. Every line of `schedule.json` is `enabled: false`, and the site plays a recording under a banner that says so.
+**Status, 2027-01-01: partly staffed.** Four agents have a Claude scheduled task, created at Emma's request: scout (every second day), bridge (Tuesday and Friday), radar (Monday), atlas (Thursday), named `office: <agent>｜…`. checker, scribe, librarian and chief have none and run by hand. Before that, seven shifts ran by hand on 2026-12-12, and bridge and scout ran by hand on 2027-01-01. `schedule.json` carries the real times.
 
 The agents are provider-neutral: the same `agents/<agent>.md` files can be run by Claude or by ChatGPT (or anything else that can follow them). A shift is a fresh session that reads its agent file, does one bounded unit of work, and logs it. Nothing here runs on a server of Emma's. This runbook covers both products:
 

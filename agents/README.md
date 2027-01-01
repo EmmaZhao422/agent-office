@@ -4,7 +4,7 @@ Each file in this folder is the single source of truth for one agent. It is **pr
 
 What an agent file does not contain: where in Emma's Notion anything is read or written. That lives in one place, the private context that the shift prompt carries (see `docs/HANDOVER_TO_ANOTHER_AI.md`). Agent files say what an output must hold and "write where your private context says".
 
-## Shift agents (one bounded unit of work per shift; not scheduled anywhere as of 2027-01-01)
+## Shift agents (one bounded unit of work per shift; scheduled since 2027-01-01: scout, bridge, radar, atlas; the others run by hand)
 
 | File | Role | One shift is |
 |---|---|---|

@@ -26,7 +26,7 @@ Two things in one public repository:
 Stated plainly, so that nobody builds on something that does not exist:
 
 - **Seven shifts have ever run**: one per agent, all on 2026-12-12, all started by hand in Claude sessions. Their logs are in `activity/agents/<id>/2026-12-12.jsonl`; chief's account of that day is `reports/daily/2026-12-12.md`.
-- **No scheduled task has ever been created**, in Claude or in ChatGPT. `schedule.json` is a plan with every shift `enabled: false` (its note says so, and the lead session confirmed it again on 2026-12-14). "Agents working around the clock" is a design, not a fact.
+- **Scheduled tasks:** none existed until 2027-01-01. Since 2027-01-01 four agents run as Claude scheduled tasks: scout (every second day), bridge (Tue, Fri), radar (Mon), atlas (Thu). The other four run by hand. Nothing is scheduled in ChatGPT. `schedule.json` carries the real times.
 - **Nothing has run since 2026-12-12.** The site therefore plays its reconstructed "founding night" recording under a banner that says so.
 - **No ChatGPT shift has run yet.** The ChatGPT prompts in `prompts/chatgpt/` were written from the agent files and from OpenAI's Help Center; they have not been tried in a live ChatGPT session.
 - **Real outputs of that one day**: 6 lines in `ledger/verification/2026-12.jsonl`, one brief in pharma-event-radar, one operator note in pharma-talent-atlas, one daily report, 6 problem files under `issues/` (all still `status: open`), and private results in Emma's Notion.
@@ -111,7 +111,7 @@ Honest cost note:
 
 ## How to enable it
 
-Nothing is scheduled anywhere today. Either product, or both, can run the same agents.
+Since 2027-01-01 four agents run as Claude scheduled tasks: scout (every second day), bridge (Tue, Fri), radar (Mon), atlas (Thu). Either product, or both, can run the same agents; do not schedule one agent in two places.
 
 - **Under ChatGPT**: `prompts/chatgpt/README.md`. First shift by hand, then a scheduled task per agent.
 - **Under Claude**: `playbooks/RUNBOOK.md`. One scheduled task per agent with `prompts/shift_prompt.md`; those sessions can clone, log and push by themselves.
