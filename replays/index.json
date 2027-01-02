@@ -1,0 +1,70 @@
+{
+  "note": "Recordings the site can replay. They are separate from the live log (activity/agents/...), which only the agents themselves write.",
+  "replays": [
+    {
+      "id": "founding-night",
+      "title": "Founding night, 12 Dec 2026",
+      "file": "2026-12-12-founding-night.jsonl",
+      "reconstructed": true,
+      "note": "reconstructed from the 2026-12-12 night session",
+      "about": "Written after the fact from the night session in which this office was built. The people shown are the Claude sessions that did the work that night, not the scheduled agents, who had not started yet. Times marked by a commit, a workflow run or a log line are real (the endpoint probe at 09:23 UTC, the push self-test at 09:34 UTC, the commits at 09:40, 09:42 and 10:07 UTC); the others are approximate.",
+      "cast": [
+        {
+          "id": "lead",
+          "name": "Lead",
+          "title": "Lead session (planning and delegating)",
+          "color": "#2f4b7c",
+          "accessory": "tie",
+          "hair": "#2b2320",
+          "skin": "#f1c9a5"
+        },
+        {
+          "id": "researcher",
+          "name": "Researcher",
+          "title": "Source research session",
+          "color": "#7a8f3c",
+          "accessory": "glasses",
+          "hair": "#5a3a22",
+          "skin": "#e0ac7e"
+        },
+        {
+          "id": "builder-radar",
+          "name": "Builder A",
+          "title": "Session building pharma-event-radar",
+          "color": "#1e9aa8",
+          "accessory": "lanyard",
+          "hair": "#191514",
+          "skin": "#a8703f"
+        },
+        {
+          "id": "builder-atlas",
+          "name": "Builder B",
+          "title": "Session building pharma-talent-atlas",
+          "color": "#5b5fc7",
+          "accessory": "lanyard",
+          "hair": "#40302a",
+          "skin": "#e8b98f"
+        },
+        {
+          "id": "designer",
+          "name": "Designer",
+          "title": "Session building Emma's personal site",
+          "color": "#c7588f",
+          "accessory": "beret",
+          "hair": "#1f1a1a",
+          "hairStyle": "bob",
+          "skin": "#f4d3b8"
+        },
+        {
+          "id": "office-builder",
+          "name": "Office builder",
+          "title": "Session building this office",
+          "color": "#d9772b",
+          "accessory": "headphones",
+          "hair": "#6b4a2b",
+          "skin": "#f1c9a5"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "timezone_note": "All cron expressions are UTC. The site converts them to the viewer's local time.",
+  "set_on": "2026-12-12",
+  "note": "Since 2027-01-01 four agents run as Claude scheduled tasks, at Emma's request: scout (every second day), bridge (Tue, Fri), radar (Mon), atlas (Thu). Their crons below are the real task times in UTC. checker, scribe, librarian and chief have no task (enabled=false); their crons are the original plan of 2026-12-12 and they run only when started by hand. The agents stay provider-neutral: a shift can also be run with prompts/chatgpt/. To enable or pause an agent: change its scheduled task (playbooks/RUNBOOK.md), then its cron and enabled flag here.",
+  "shifts": [
+    {
+      "agent": "scout",
+      "cron": "12 9 */2 * *",
+      "description": "Verify up to 12 rows of the Applications database against official career pages, high priority first.",
+      "enabled": true
+    },
+    {
+      "agent": "checker",
+      "cron": "19 1,4,7,10,13,16,19,22 * * *",
+      "description": "Re-open primary sources for 6 unverified claims and record the result in the ledger.",
+      "enabled": false
+    },
+    {
+      "agent": "radar",
+      "cron": "46 7 * * 1",
+      "description": "Review the week's new market events and write one brief.",
+      "enabled": true
+    },
+    {
+      "agent": "atlas",
+      "cron": "53 7 * * 4",
+      "description": "Check the week's crawl health, look into up to 3 failing routes, summarise new postings.",
+      "enabled": true
+    },
+    {
+      "agent": "scribe",
+      "cron": "52 6,14,22 * * *",
+      "description": "Draft answers and talking points for the highest-priority open role.",
+      "enabled": false
+    },
+    {
+      "agent": "librarian",
+      "cron": "40 0,12 * * *",
+      "description": "Write the twice-daily 'start here' digest in Notion.",
+      "enabled": false
+    },
+    {
+      "agent": "chief",
+      "cron": "15 4 * * *",
+      "description": "Review every agent's log, write the daily office report, file problems, set queue priorities.",
+      "enabled": false
+    },
+    {
+      "agent": "bridge",
+      "cron": "37 8 * * 2,5",
+      "description": "Study 6 companies that work between the US and China and record why, how and whether to approach them.",
+      "enabled": true
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://emmazhao422.github.io/agent-office/schema/schedule.schema.json",
+  "title": "Agent Office shift schedule",
+  "description": "schedule.json at the repo root. Tells the site when each agent's next shift is. It does not start anything: shifts are started by scheduled tasks in Claude or ChatGPT, or by hand (see playbooks/RUNBOOK.md). Keep the two in step.",
+  "type": "object",
+  "required": ["shifts"],
+  "properties": {
+    "timezone_note": { "type": "string" },
+    "placeholder": { "type": "boolean", "description": "true until the real scheduled-task times have been filled in." },
+    "shifts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["agent", "cron", "description"],
+        "additionalProperties": false,
+        "properties": {
+          "agent": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,31}$" },
+          "cron": { "type": "string", "description": "Five-field cron expression in UTC: minute hour day-of-month month day-of-week. Supports *, lists (1,13), ranges (1-5) and steps (*/6)." },
+          "description": { "type": "string" },
+          "enabled": { "type": "boolean", "description": "false = paused. Defaults to true." }
+        }
+      }
+    }
+  }
+}

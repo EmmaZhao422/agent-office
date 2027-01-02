@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://emmazhao422.github.io/agent-office/schema/event.schema.json",
+  "title": "Agent Office activity event",
+  "description": "One line of activity/agents/<agent>/<YYYY-MM-DD>.jsonl. Files are append-only. The log is public: task and detail carry counts and generic descriptions only.",
+  "type": "object",
+  "required": ["ts", "agent", "state", "task"],
+  "additionalProperties": false,
+  "properties": {
+    "ts": {
+      "type": "string",
+      "description": "When it happened, UTC, ISO-8601, second precision, ending in Z.",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    },
+    "agent": {
+      "type": "string",
+      "description": "Id of the agent or machine. Must equal the folder name the file lives in.",
+      "pattern": "^[a-z][a-z0-9-]{1,31}$"
+    },
+    "state": {
+      "enum": ["working", "resting", "chatting", "blocked", "done"],
+      "description": "What the agent is doing as of this event."
+    },
+    "task": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "description": "Short public title of the shift or job."
+    },
+    "detail": {
+      "type": ["string", "null"],
+      "maxLength": 200,
+      "description": "What happened. Counts and generic descriptions only. No personal identifiers, application answers, or Notion page contents."
+    },
+    "talking_to": {
+      "type": ["string", "null"],
+      "pattern": "^[a-z][a-z0-9-]{1,31}$",
+      "description": "For chatting events: the agent this note is addressed to."
+    },
+    "artifact_url": {
+      "type": ["string", "null"],
+      "pattern": "^https://",
+      "description": "Public link to the result (commit, issue, workflow run, file). Never a private workspace link."
+    },
+    "run_id": {
+      "type": ["string", "null"],
+      "maxLength": 80,
+      "description": "Groups the events of one shift. Set by `office_log.py start`, reused by later calls."
+    },
+    "event": {
+      "enum": ["start", "step", "say", "done", "blocked", "note"],
+      "description": "The verb that produced the event. start/step -> working, say -> chatting, done -> done, blocked -> blocked."
+    },
+    "source": {
+      "enum": ["shift", "hook", "github", "manual", "reconstructed", "pasted"],
+      "description": "Who wrote the line: a shift that logged for itself with office_log.py, a Claude Code hook, the GitHub sync, a person by hand, a reconstruction after the fact, or (pasted) a shift run by an AI that could not push, whose own event lines were later appended by tools/ingest_pasted_log.py."
+    },
+    "id": {
+      "type": "string",
+      "maxLength": 120,
+      "description": "Optional stable id used to avoid logging the same outside event twice (GitHub sync, pasted-log ingest)."
+    }
+  }
+}
